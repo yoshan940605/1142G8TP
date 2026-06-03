@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>合一生技 - 1142 國際策略管理 G8</title>
     <script src="https://cdn.tailwindcss.com"></script>
     
@@ -17,46 +17,29 @@
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
         body {
             font-family: 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent; 
         }
 
         /* 導覽列作用中狀態 */
-        .nav-link.active::after {
-            width: 100%;
-        }
-        .nav-link.active {
-            color: #2563eb;
-        }
-        .dark .nav-link.active {
-            color: #60a5fa;
-        }
+        .nav-link.active::after { width: 100%; }
+        .nav-link.active { color: #2563eb; }
+        .dark .nav-link.active { color: #60a5fa; }
+        .nav-link { position: relative; transition: color 0.3s; cursor: pointer; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -4px; left: 0; background-color: #2563eb; transition: width 0.3s; }
+        .dark .nav-link::after { background-color: #60a5fa; }
+        .nav-link:hover::after { width: 100%; }
 
-        .nav-link {
-            position: relative;
-            transition: color 0.3s;
-            cursor: pointer;
-        }
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 2px;
-            bottom: -4px;
-            left: 0;
-            background-color: #2563eb;
-            transition: width 0.3s;
-        }
-        .dark .nav-link::after {
-            background-color: #60a5fa;
-        }
-        .nav-link:hover::after {
-            width: 100%;
-        }
+        .mobile-nav-link.active { background-color: #eff6ff; color: #1d4ed8; }
+        .dark .mobile-nav-link.active { background-color: #1e293b; color: #60a5fa; }
 
-        /* 翻轉字卡 CSS - 高度調高至 460px，徹底解決大字體、粗體強調標籤與長句子翻譯被切到、溢出的痛點 */
+        /* 翻轉字卡 - Android 硬體加速優化與防崩潰 */
         .flip-card {
             background-color: transparent;
             perspective: 1000px;
             height: 460px; 
+            width: 100%;
+            transform: translateZ(0); 
+            will-change: transform;
         }
         .flip-card-inner {
             position: relative;
@@ -80,7 +63,10 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 1.75rem;
+            padding: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .flip-card-front, .flip-card-back { padding: 1.75rem; }
         }
         .flip-card-front {
             @apply bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-slate-900 dark:text-white;
@@ -93,30 +79,34 @@
         /* 頁面切換動畫 */
         .page-section {
             display: none;
-            animation: fadeIn 0.5s ease-in-out forwards;
+            animation: fadeIn 0.4s ease-in-out forwards;
         }
-        .page-section.active {
-            display: block;
-        }
+        .page-section.active { display: block; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* 九宮格邊框統一樣式 */
         .bmc-box {
             @apply p-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-shadow h-full;
         }
 
+        /* 修正時間線字卡重疊 */
+        h3[data-zh="合一生技發展時間線"] { margin-bottom: 10rem !important; }
+        .timeline-container { padding-bottom: 6rem !important; }
+
         /* 圖釘特效 */
         .pin {
             position: absolute;
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
             transform: translate(-50%, -50%);
             cursor: pointer;
             z-index: 10;
+        }
+        @media (min-width: 768px) {
+            .pin { width: 12px; height: 12px; }
         }
         .pin::after {
             content: '';
@@ -139,12 +129,13 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-white transition-colors duration-300 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-white transition-colors duration-300 min-h-screen flex flex-col overflow-x-hidden">
 
-    <nav class="fixed w-full z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- 頂部導覽列 -->
+    <nav class="fixed w-full z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
             <div class="flex justify-between h-20 items-center">
-                <div class="flex items-center space-x-2 cursor-pointer" onclick="switchPage('home')">
+                <div class="flex items-center space-x-2 cursor-pointer shrink-0" onclick="switchPage('home')">
                     <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white">
                         <i class="fas fa-dna text-xl"></i>
                     </div>
@@ -166,83 +157,104 @@
                     
                     <div class="flex items-center space-x-2 flex-shrink-0">
                         <div class="flex items-center bg-blue-50 dark:bg-slate-800 rounded-xl p-1 mr-1 border border-blue-100 dark:border-slate-700">
-                            <button onclick="playSpeech()" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-700 transition-colors" title="播放全頁導覽">
-                                <i class="fas fa-play text-xs"></i>
-                            </button>
-                            <button onclick="pauseSpeech()" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-700 transition-colors" title="暫停/繼續">
-                                <i class="fas fa-pause text-xs"></i>
-                            </button>
-                            <button onclick="stopSpeech()" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-700 transition-colors" title="停止">
-                                <i class="fas fa-stop text-xs"></i>
-                            </button>
+                            <button onclick="playSpeech()" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer" title="播放全頁導覽"><i class="fas fa-play text-xs pointer-events-none"></i></button>
+                            <button onclick="pauseSpeech()" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer" title="暫停/繼續"><i class="fas fa-pause text-xs pointer-events-none"></i></button>
+                            <button onclick="stopSpeech()" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer" title="停止"><i class="fas fa-stop text-xs pointer-events-none"></i></button>
                         </div>
-
-                        <button id="langToggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center space-x-1.5">
-                            <i class="fas fa-language text-lg"></i>
-                            <span class="text-xs font-bold" id="langText">EN</span>
+                        <!-- 直接寫入 onclick 確保 100% 觸發 -->
+                        <button id="langToggleDesk" onclick="changeLanguage()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center space-x-1.5 cursor-pointer">
+                            <i class="fas fa-language text-lg pointer-events-none"></i> <span class="text-xs font-bold pointer-events-none" id="langTextDesk">EN</span>
                         </button>
-                        <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                            <i class="fas fa-moon dark:hidden"></i>
-                            <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
+                        <!-- 直接寫入 onclick 確保 100% 觸發 -->
+                        <button id="themeToggleDesk" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                            <i class="fas fa-moon dark:hidden pointer-events-none"></i><i class="fas fa-sun hidden dark:block text-yellow-400 pointer-events-none"></i>
                         </button>
                     </div>
                 </div>
+
+                <div class="flex lg:hidden items-center space-x-2">
+                    <button onclick="playSpeech()" class="p-2.5 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-600 dark:text-blue-400 cursor-pointer"><i class="fas fa-play pointer-events-none"></i></button>
+                    <button onclick="stopSpeech()" class="p-2.5 rounded-xl bg-blue-50 dark:bg-slate-800 text-blue-600 dark:text-blue-400 cursor-pointer"><i class="fas fa-stop pointer-events-none"></i></button>
+                    <!-- 直接寫入 onclick 確保 100% 觸發 -->
+                    <button id="themeToggleMobile" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
+                        <i class="fas fa-moon dark:hidden pointer-events-none"></i><i class="fas fa-sun hidden dark:block text-yellow-400 pointer-events-none"></i>
+                    </button>
+                    <!-- 直接寫入 onclick 確保 100% 觸發 -->
+                    <button id="langToggleMobile" onclick="changeLanguage()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs cursor-pointer"><span id="langTextMobile" class="pointer-events-none">EN</span></button>
+                    <button class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 ml-2 cursor-pointer" onclick="toggleMobileMenu()"><i class="fas fa-bars pointer-events-none"></i></button>
+                </div>
+            </div>
+
+            <!-- 手機版下拉選單 -->
+            <div id="mobileMenu" class="hidden absolute top-20 left-0 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-2xl z-40 flex flex-col py-2 px-4 space-y-1">
+                <span id="mob-home" onclick="switchPage('home')" class="mobile-nav-link active block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Home" data-zh="首頁">首頁</span>
+                <span id="mob-about" onclick="switchPage('about')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Overview" data-zh="企業概況">企業概況</span>
+                <span id="mob-financials" onclick="switchPage('financials')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Financials" data-zh="公司財務">公司財務</span>
+                <span id="mob-products" onclick="switchPage('products')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Global Pipeline" data-zh="產品與版圖">產品與版圖</span>
+                <span id="mob-business" onclick="switchPage('business')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Business Model" data-zh="商業模式">商業模式</span>
+                <span id="mob-strategy" onclick="switchPage('strategy')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Dynamics" data-zh="競爭動態">競爭動態</span>
+                <span id="mob-growth_strategy" onclick="switchPage('growth_strategy')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Growth Strategy" data-zh="成長策略">成長策略</span>
+                <span id="mob-quiz" onclick="switchPage('quiz')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Interactive Quiz" data-zh="互動測驗">互動測驗</span>
+                <span id="mob-reflection" onclick="switchPage('reflection')" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 transition" data-en="Reflection" data-zh="製作與反思">製作與反思</span>
             </div>
         </div>
     </nav>
 
-    <main class="flex-grow pt-24 pb-16">
+    <main class="flex-grow pt-24 pb-16 w-full overflow-hidden">
 
         <!-- 1. 首頁 -->
-        <section id="home" class="page-section active relative py-12 overflow-hidden">
-            <div class="max-w-7xl mx-auto px-4 text-center">
-                <span class="inline-block px-4 py-1.5 mb-6 text-sm font-semibold tracking-wide text-blue-600 dark:text-blue-300 uppercase bg-blue-50 dark:bg-blue-900/30 rounded-full" data-en="Oneness Biotech" data-zh="合一生技">合一生技</span>
+        <section id="home" class="page-section active relative py-6 md:py-12">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 text-center">
+                <span class="inline-block px-4 py-1.5 mb-4 md:mb-6 text-xs md:text-sm font-semibold tracking-wide text-blue-600 dark:text-blue-300 uppercase bg-blue-50 dark:bg-blue-900/30 rounded-full" data-en="Oneness Biotech" data-zh="合一生技">合一生技</span>
                 
-                <h1 class="text-7xl md:text-9xl font-black mb-4 text-blue-600 dark:text-blue-400" data-en="Oneness Biotech" data-zh="合一生技">合一生技</h1>
-                <h2 class="text-3xl md:text-5xl font-black mb-10 leading-tight tracking-tight text-slate-900 dark:text-white"
+                <h1 class="text-5xl md:text-7xl lg:text-9xl font-black mb-4 text-blue-600 dark:text-blue-400 leading-tight" data-en="Oneness Biotech" data-zh="合一生技">合一生技</h1>
+                <h2 class="text-2xl md:text-4xl lg:text-5xl font-black mb-8 md:mb-10 leading-snug tracking-tight text-slate-900 dark:text-white"
                     data-en="Science Leads Innovation" data-zh="科學引領創新，解決未被滿足的醫療需求">
                     科學引領創新，解決未被滿足的醫療需求
                 </h2>
                 
-                <div class="max-w-5xl mx-auto mb-10 overflow-hidden rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700">
+                <!-- 使用 lh3 解決防盜鏈 -->
+                <div class="max-w-5xl mx-auto mb-8 md:mb-10 overflow-hidden rounded-2xl md:rounded-3xl shadow-xl md:shadow-2xl border border-slate-200 dark:border-slate-700 w-full">
                     <img src="https://lh3.googleusercontent.com/d/1iVWrLTs7BJVlxzb1ocK_gMPU_jxRbgjE" alt="合一生技企業形象照" class="w-full h-auto object-cover hover:scale-105 transition-transform duration-700">
                 </div>
 
-                <p class="text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed"
+                <p class="text-lg md:text-xl text-slate-600 dark:text-slate-300 mb-8 md:mb-10 max-w-3xl mx-auto leading-relaxed px-2"
                    data-en="Based on scientific research and clinical trials, dedicated to developing innovative drugs and establishing a globally influential biotech brand."
                    data-zh="以科學研究與臨床試驗為基礎，致力於開發全球首創 (First-in-class) 新藥，成為具備全球影響力與永續競爭力的生技製藥品牌。">
                     以科學研究與臨床試驗為基礎，致力於開發全球首創 (First-in-class) 新藥，成為具備全球影響力與永續競爭力的生技製藥品牌。
                 </p>
 
-                <button onclick="switchPage('about')" class="px-8 py-4 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white rounded-full font-bold transition-all shadow-lg shadow-blue-500/30 mb-16">
+                <button onclick="switchPage('about')" class="px-6 py-3 md:px-8 md:py-4 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white rounded-full font-bold transition-all shadow-lg shadow-blue-500/30 mb-12 md:mb-16 w-full md:w-auto text-lg">
                     <span data-en="Explore Now" data-zh="深入探索企業">深入探索企業</span> <i class="fas fa-arrow-right ml-2"></i>
                 </button>
 
-                <div class="mt-12 max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-700 pt-12">
-                    <div class="p-8 bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700">
-                        <div class="flex items-center justify-center space-x-4 mb-6 pb-6 border-b border-slate-100 dark:border-slate-700">
-                            <div class="w-16 h-16 bg-blue-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-3xl font-black">G8</div>
-                            <div class="text-left">
-                                <h4 class="text-xl font-bold text-slate-800 dark:text-white" data-en="Group 8 (Merida)" data-zh="第 8 組 (Merida)">第 8 組 (Merida)</h4>
-                                <p class="text-blue-600 dark:text-blue-400 text-sm font-medium" data-en="1142 International Strategic Management Project" data-zh="1142 國際策略管理 期末專案">1142 國際策略管理 期末專案</p>
+                <div class="mt-8 md:mt-12 max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-700 pt-8 md:pt-12">
+                    <div class="p-6 md:p-8 bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700">
+                        <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 mb-6 pb-6 border-b border-slate-100 dark:border-slate-700 text-center md:text-left">
+                            <div class="w-16 h-16 bg-blue-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-3xl font-black shrink-0">G8</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-slate-800 dark:text-white" data-en="Group 8" data-zh="第 8 組">第 8 組</h4>
+                                <p class="text-blue-600 dark:text-blue-400 text-sm font-medium mt-1" data-en="1142 International Strategic Management Project" data-zh="1142 國際策略管理 期末專案">1142 國際策略管理 期末專案</p>
                             </div>
                         </div>
                         
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left text-sm text-slate-700 dark:text-slate-300">
-                            <div class="flex items-start space-x-2">
-                                <i class="fas fa-university text-slate-400 mt-1"></i>
-                                <span><strong data-en="Institution" data-zh="校系單位">校系單位</strong>:<br><span class="block text-xs text-slate-500 dark:text-slate-400">國立暨南國際大學<br>管理學院學士班 三年級</span></span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-left text-sm text-slate-700 dark:text-slate-300">
+                            <div class="flex items-start space-x-3 md:space-x-2">
+                                <i class="fas fa-university text-slate-400 mt-1 text-lg md:text-base"></i>
+                                <span><strong data-en="Institution" data-zh="校系單位">校系單位</strong>:<br><span class="block text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">國立暨南國際大學<br>管理學院學士班 三年級</span></span>
                             </div>
-                            <div class="flex items-start space-x-2">
-                                <i class="fas fa-users text-slate-400 mt-1"></i>
+                            <div class="flex items-start space-x-3 md:space-x-2">
+                                <i class="fas fa-users text-slate-400 mt-1 text-lg md:text-base"></i>
                                 <span><strong data-en="Team Members" data-zh="小組成員">小組成員</strong>:<br>
+                                    <span class="block mt-1 leading-relaxed text-xs md:text-sm">
                                     112251003 郭佑聖<br>112251010 柯佳㚬<br>112251031 楊士萱<br>
                                     112251033 陳　羨<br>112251034 沈珮綺<br>112251035 鄭光惠
+                                    </span>
                                 </span>
                             </div>
-                            <div class="flex items-start space-x-2">
-                                <i class="fas fa-chalkboard-teacher text-slate-400 mt-1"></i>
-                                <span><strong data-en="Instructor" data-zh="授課教師">授課教師</strong>:<br><span class="font-bold">梅筱珍 教授</span></span>
+                            <div class="flex items-start space-x-3 md:space-x-2">
+                                <i class="fas fa-chalkboard-teacher text-slate-400 mt-1 text-lg md:text-base"></i>
+                                <span><strong data-en="Instructor" data-zh="授課教師">授課教師</strong>:<br><span class="font-bold text-sm mt-1 block text-slate-900 dark:text-white">梅筱珍 教授</span></span>
                             </div>
                         </div>
                     </div>
@@ -251,39 +263,39 @@
         </section>
 
         <!-- 2. 企業概況 -->
-        <section id="about" class="page-section py-10">
-            <div class="max-w-7xl mx-auto px-4">
-                <div class="text-center mb-12">
-                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Company Overview" data-zh="企業概況與核心實力">企業概況與核心實力</h2>
-                    <div class="w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full mb-4"></div>
-                    <p class="text-sm text-rose-500 font-semibold" data-en="*Note: The following scale data is from the 113th fiscal year of the Republic of China (2024)." data-zh="＊註：以下基本規模與實力資訊為民國113年之資訊。">＊註：以下基本規模與實力資訊為民國113年之資訊。</p>
+        <section id="about" class="page-section py-6 md:py-10">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+                <div class="text-center mb-8 md:mb-12">
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Company Overview" data-zh="企業概況與核心實力">企業概況與核心實力</h2>
+                    <div class="w-16 md:w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full mb-4"></div>
+                    <p class="text-xs md:text-sm text-rose-500 font-semibold" data-en="*Note: The following scale data is from the 113th fiscal year of the Republic of China (2024)." data-zh="＊註：以下基本規模與實力資訊為民國113年之資訊。">＊註：以下基本規模與實力資訊為民國113年之資訊。</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-16">
                     <div class="flex flex-col">
                         <div class="flip-card cursor-pointer" onclick="toggleCard(this)">
                             <div class="flip-card-inner">
                                 <div class="flip-card-front">
                                     <div class="w-14 h-14 bg-blue-100 dark:bg-slate-700 rounded-2xl flex items-center justify-center mb-4 text-blue-600 dark:text-blue-400"><i class="fas fa-lightbulb text-xl"></i></div>
                                     <h3 class="text-xl font-black" data-en="Core R&D Values" data-zh="研發願景與價值">研發願景與價值</h3>
-                                    <p class="text-sm text-slate-400 mt-2 font-medium" data-en="Click to Flip" data-zh="點擊字卡翻開解析">點擊字卡翻開解析</p>
+                                    <p class="text-sm text-slate-400 mt-2 font-medium" data-en="Tap to Flip" data-zh="點擊字卡翻開解析">點擊字卡翻開解析</p>
                                 </div>
                                 <div class="flip-card-back text-left">
                                     <h4 class="font-black border-b border-blue-200 dark:border-slate-500 pb-2 mb-3 text-base text-blue-700 dark:text-blue-300" data-en="Vision Details" data-zh="核心價值解析">核心價值解析</h4>
                                     <ul class="space-y-3 text-sm font-medium">
-                                        <li><strong class="text-lg">First-in-class</strong>: <span data-en="Focus on novel drugs." data-zh="堅持開發全球首創藥物。">堅持開發全球首創藥物。</span></li>
-                                        <li><strong class="text-lg">ESG</strong>: <span data-en="Commitment to green manufacturing." data-zh="落實綠色製造與永續經營。">落實綠色製造與永續經營。</span></li>
-                                        <li><strong class="text-lg">Integrity</strong>: <span data-en="Transparent clinical data." data-zh="臨床數據透明，堅守倫理。">臨床數據透明，堅守倫理。</span></li>
+                                        <li><strong class="text-lg block mb-1">First-in-class</strong><span data-en="Focus on novel drugs." data-zh="堅持開發全球首創藥物。">堅持開發全球首創藥物。</span></li>
+                                        <li><strong class="text-lg block mb-1">ESG</strong><span data-en="Commitment to green manufacturing." data-zh="落實綠色製造與永續經營。">落實綠色製造與永續經營。</span></li>
+                                        <li><strong class="text-lg block mb-1">Integrity</strong><span data-en="Transparent clinical data." data-zh="臨床數據透明，堅守倫理。">臨床數據透明，堅守倫理。</span></li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <button onclick="startCardSpeech('研發願景與價值：堅持開發全球首創藥物，落實綠色製造與永續經營，臨床數據透明並堅守倫理。', 'Core R&D Values: Insist on developing first-in-class drugs, implementing green manufacturing and sustainable operations with transparent clinical data.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="開始播放">
-                                <i class="fas fa-play text-blue-600 dark:text-blue-400 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <button onclick="startCardSpeech('研發願景與價值：堅持開發全球首創藥物，落實綠色製造與永續經營，臨床數據透明並堅守倫理。', 'Core R&D Values: Insist on developing first-in-class drugs, implementing green manufacturing and sustainable operations with transparent clinical data.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="開始播放">
+                                <i class="fas fa-play text-blue-600 dark:text-blue-400 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                             </button>
-                            <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="暫停/繼續">
-                                <i class="fas fa-pause text-emerald-600 dark:text-emerald-400 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                            <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="暫停/繼續">
+                                <i class="fas fa-pause text-emerald-600 dark:text-emerald-400 mr-2 pointer-events-none"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                             </button>
                         </div>
                     </div>
@@ -294,24 +306,24 @@
                                 <div class="flip-card-front">
                                     <div class="w-14 h-14 bg-purple-100 dark:bg-slate-700 rounded-2xl flex items-center justify-center mb-4 text-purple-600 dark:text-purple-400"><i class="fas fa-building text-xl"></i></div>
                                     <h3 class="text-xl font-black" data-en="Company Scale (113 Y)" data-zh="企業基本規模 (113年)">企業基本規模 (113年)</h3>
-                                    <p class="text-sm text-slate-400 mt-2 font-medium" data-en="Click to Flip" data-zh="點擊字卡翻開解析">點擊字卡翻開解析</p>
+                                    <p class="text-sm text-slate-400 mt-2 font-medium" data-en="Tap to Flip" data-zh="點擊字卡翻開解析">點擊字卡翻開解析</p>
                                 </div>
                                 <div class="flip-card-back text-left">
                                     <h4 class="font-black border-b border-blue-200 dark:border-slate-500 pb-2 mb-3 text-base text-blue-700 dark:text-blue-300" data-en="Scale Metrics" data-zh="規模指標解析">規模指標解析</h4>
                                     <ul class="space-y-3 text-sm font-medium">
-                                        <li><strong class="text-lg" data-en="Total Capital" data-zh="資本總額">資本總額</strong>: <span data-en="NT$ 6 Billion (2024)" data-zh="新台幣 60 億元 (113年)">新台幣 60 億元 (113年)</span></li>
-                                        <li><strong class="text-lg" data-en="Paid-in Capital" data-zh="實收資本額">實收資本額</strong>: <span data-en="Approx. NT$ 4.8 Billion" data-zh="約新台幣 48 億元">約新台幣 48 億元</span></li>
-                                        <li><strong class="text-lg" data-en="R&D Strength" data-zh="研發實力">研發實力</strong>: <span data-en="R&D & tech personnel over 40%" data-zh="研發及技術人員占比逾 40%">研發及技術人員占比逾 40%</span></li>
+                                        <li><strong class="text-lg block mb-1" data-en="Total Capital" data-zh="資本總額">資本總額</strong> <span data-en="NT$ 6 Billion (2024)" data-zh="新台幣 60 億元 (113年)">新台幣 60 億元 (113年)</span></li>
+                                        <li><strong class="text-lg block mb-1" data-en="Paid-in Capital" data-zh="實收資本額">實收資本額</strong> <span data-en="Approx. NT$ 4.8 Billion" data-zh="約新台幣 48 億元">約新台幣 48 億元</span></li>
+                                        <li><strong class="text-lg block mb-1" data-en="R&D Strength" data-zh="研發實力">研發實力</strong> <span data-en="R&D personnel over 40%" data-zh="研發及技術人員占比逾 40%">研發及技術人員占比逾 40%</span></li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <button onclick="startCardSpeech('企業基本規模：民國113年資訊，資本總額新台幣60億元，實收資本額約48億元，研發及技術人員占比高達百分之40以上。', 'Company Scale as of 2024: Total capital is 6 billion NT dollars, paid-in capital is around 4.8 billion, and R&D staff accounts for over 40 percent.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="開始播放">
-                                <i class="fas fa-play text-blue-600 dark:text-blue-400 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <button onclick="startCardSpeech('企業基本規模：民國113年資訊，資本總額新台幣60億元，實收資本額約48億元，研發及技術人員占比高達百分之40以上。', 'Company Scale as of 2024: Total capital is 6 billion NT dollars, paid-in capital is around 4.8 billion, and R&D staff accounts for over 40 percent.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="開始播放">
+                                <i class="fas fa-play text-blue-600 dark:text-blue-400 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                             </button>
-                            <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="暫停/繼續">
-                                <i class="fas fa-pause text-emerald-600 dark:text-emerald-400 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                            <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="暫停/繼續">
+                                <i class="fas fa-pause text-emerald-600 dark:text-emerald-400 mr-2 pointer-events-none"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                             </button>
                         </div>
                     </div>
@@ -322,105 +334,107 @@
                                 <div class="flip-card-front">
                                     <div class="w-14 h-14 bg-teal-100 dark:bg-slate-700 rounded-2xl flex items-center justify-center mb-4 text-teal-600 dark:text-teal-400"><i class="fas fa-globe text-xl"></i></div>
                                     <h3 class="text-xl font-black" data-en="Global Layout" data-zh="全球化佈局">全球化佈局</h3>
-                                    <p class="text-sm text-slate-400 mt-2 font-medium" data-en="Click to Flip" data-zh="點擊字卡翻開解析">點擊字卡翻開解析</p>
+                                    <p class="text-sm text-slate-400 mt-2 font-medium" data-en="Tap to Flip" data-zh="點擊字卡翻開解析">點擊字卡翻開解析</p>
                                 </div>
                                 <div class="flip-card-back text-left">
                                     <h4 class="font-black border-b border-blue-200 dark:border-slate-500 pb-2 mb-3 text-base text-blue-700 dark:text-blue-300" data-en="Global Strategy" data-zh="全球佈局解析">全球佈局解析</h4>
                                     <ul class="space-y-3 text-sm font-medium">
-                                        <li><strong class="text-lg" data-en="Out-licensing" data-zh="國際授權">國際授權</strong>: <span data-en="Partnering with giants like LEO Pharma." data-zh="與丹麥 LEO Pharma 等大廠合作。">與丹麥 LEO Pharma 等大廠合作。</span></li>
-                                        <li><strong class="text-lg" data-en="Market Access" data-zh="市場准入">市場准入</strong>: <span data-en="Approved in US, EU, and Asia." data-zh="取得美、歐、亞多國上市許可。">取得美、歐、亞多國上市許可。</span></li>
-                                        <li><strong class="text-lg" data-en="Manufacturing" data-zh="自主生產">自主生產</strong>: <span data-en="Nanzhou plant is PIC/S GMP certified." data-zh="南州廠通過 PIC/S GMP 認證。">南州廠通過 PIC/S GMP 認證。</span></li>
+                                        <li><strong class="text-lg block mb-1" data-en="Out-licensing" data-zh="國際授權">國際授權</strong> <span data-en="Partnering with giants like LEO Pharma." data-zh="與丹麥 LEO Pharma 等大廠合作。">與丹麥 LEO Pharma 等大廠合作。</span></li>
+                                        <li><strong class="text-lg block mb-1" data-en="Market Access" data-zh="市場准入">市場准入</strong> <span data-en="Approved in US, EU, and Asia." data-zh="取得美、歐、亞多國上市許可。">取得美、歐、亞多國上市許可。</span></li>
+                                        <li><strong class="text-lg block mb-1" data-en="Manufacturing" data-zh="自主生產">自主生產</strong> <span data-en="Nanzhou plant is PIC/S GMP certified." data-zh="南州廠通過 PIC/S GMP 認證。">南州廠通過 PIC/S GMP 認證。</span></li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <button onclick="startCardSpeech('全球化佈局：與國際大廠建立深度授權，取得美歐亞多國上市許可與醫材核准，南州廠通過嚴格規範達成自主生產與垂直整合。', 'Global Layout: Establishing deep licensing partnerships, securing marketing approvals across the US, Europe, and Asia, with the certified Nanzhou plant integrating manufacturing.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="開始播放">
-                                <i class="fas fa-play text-blue-600 dark:text-blue-400 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <button onclick="startCardSpeech('全球化佈局：與國際大廠建立深度授權，取得美歐亞多國上市許可與醫材核准，南州廠通過嚴格規範達成自主生產與垂直整合。', 'Global Layout: Establishing deep licensing partnerships, securing marketing approvals across the US, Europe, and Asia, with the certified Nanzhou plant integrating manufacturing.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="開始播放">
+                                <i class="fas fa-play text-blue-600 dark:text-blue-400 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                             </button>
-                            <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="暫停/繼續">
-                                <i class="fas fa-pause text-emerald-600 dark:text-emerald-400 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                            <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 dark:hover:bg-slate-600 transition-colors flex items-center" title="暫停/繼續">
+                                <i class="fas fa-pause text-emerald-600 dark:text-emerald-400 mr-2 pointer-events-none"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="border-t border-slate-200 dark:border-slate-700 pt-16">
-                    <h3 class="text-3xl font-black text-center text-slate-900 dark:text-white mb-16" data-en="Oneness Biotech Development Timeline" data-zh="合一生技發展時間線">合一生技發展時間線</h3>
+                <div class="border-t border-slate-200 dark:border-slate-700 pt-10 md:pt-16">
+                    <h3 class="text-2xl md:text-3xl font-black text-center text-slate-900 dark:text-white mb-10 md:mb-16" data-en="Development Timeline" data-zh="合一生技發展時間線">合一生技發展時間線</h3>
                     
-                    <div class="relative max-w-6xl mx-auto px-4 timeline-container">
-                        <div class="space-y-12">
-                            <div class="flex flex-col md:flex-row items-center justify-between w-full">
-                                <div class="w-full md:w-5/12 text-right pr-0 md:pr-10 relative">
-                                    <div class="absolute right-[-3rem] top-1/2 transform -translate-y-1/2 w-6 h-6 rounded-full bg-blue-600 border-4 border-white dark:border-slate-900 shadow-md hidden md:block z-10"></div>
-                                    <h4 class="font-black text-xl text-blue-600 dark:text-blue-400 mb-2" data-en="June 2008" data-zh="民國97年6月">民國97年6月</h4>
-                                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-sm text-slate-600 dark:text-slate-300 font-medium">
-                                        <p data-en="Oneness Biotech formally established, focusing on botanical drug R&D and immunological disease treatments." data-zh="合一生技正式成立，專攻植物藥研發及免疫疾病治療。">合一生技正式成立，專攻植物藥研發及免疫疾病治療。</p>
-                                    </div>
-                                </div>
-                                <div class="hidden md:block w-2/12"></div>
-                                <div class="hidden md:block w-5/12"></div>
-                            </div>
+                    <div class="relative max-w-6xl mx-auto px-4 md:px-0 timeline-container">
+                        <div class="hidden md:block absolute left-4 right-4 top-1/2 h-1.5 bg-gradient-to-r from-blue-400 via-teal-400 to-blue-600 rounded-full transform -translate-y-1/2 z-0">
+                            <div class="absolute right-0 top-1/2 w-4 h-4 border-t-4 border-r-4 border-blue-600 transform rotate-45 -translate-y-1/2 -mr-1"></div>
+                        </div>
 
-                            <div class="flex flex-col md:flex-row items-center justify-between w-full">
-                                <div class="hidden md:block w-5/12"></div>
-                                <div class="hidden md:block w-2/12"></div>
-                                <div class="w-full md:w-5/12 text-left pl-0 md:pl-10 relative">
-                                    <div class="absolute left-[-3rem] top-1/2 transform -translate-y-1/2 w-6 h-6 rounded-full bg-teal-500 border-4 border-white dark:border-slate-900 shadow-md hidden md:block z-10"></div>
-                                    <h4 class="font-black text-xl text-teal-600 dark:text-teal-400 mb-2" data-en="2010 - 2018" data-zh="民國99至107年">民國99至107年</h4>
-                                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-sm text-slate-600 dark:text-slate-300 font-medium">
-                                        <p data-en="Initiated clinical trials for DFU novel drug ON101; concurrently developed antibody novel drug FB825." data-zh="展開糖尿病足部潰瘍新藥 ON101 臨床試驗；同時研發抗體新藥 FB825。">展開糖尿病足部潰瘍新藥 ON101 臨床試驗；同時研發抗體新藥 FB825。</p>
-                                    </div>
+                        <div class="block md:hidden absolute left-8 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-400 to-blue-600 z-0"></div>
+
+                        <div class="space-y-8 md:space-y-0 md:grid md:grid-cols-6 md:gap-4 relative z-10">
+                            
+                            <div class="relative flex flex-row md:flex-col items-center md:items-center md:-translate-y-1/2 pl-12 md:pl-0">
+                                <div class="absolute left-[1.3rem] md:hidden w-5 h-5 rounded-full bg-blue-600 border-4 border-white dark:border-slate-900 shadow-md z-20"></div>
+                                <div class="hidden md:flex absolute top-[110%] w-6 h-6 bg-blue-600 rounded-full border-4 border-white dark:border-slate-900 shadow-md items-center justify-center z-20">
+                                    <div class="w-2 h-2 bg-white rounded-full"></div>
+                                </div>
+                                <div class="w-full bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-left md:text-center md:mb-8">
+                                    <h4 class="font-black text-lg text-blue-600 dark:text-blue-400 mb-1" data-en="June 2008" data-zh="民國97年6月">民國97年6月</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium" data-en="Oneness Biotech formally established, focusing on botanical drug R&D." data-zh="合一生技正式成立，專攻植物藥研發及免疫疾病治療。">合一生技正式成立，專攻植物藥研發及免疫疾病治療。</p>
                                 </div>
                             </div>
 
-                            <div class="flex flex-col md:flex-row items-center justify-between w-full">
-                                <div class="w-full md:w-5/12 text-right pr-0 md:pr-10 relative">
-                                    <div class="absolute right-[-3rem] top-1/2 transform -translate-y-1/2 w-6 h-6 rounded-full bg-blue-600 border-4 border-white dark:border-slate-900 shadow-md hidden md:block z-10"></div>
-                                    <h4 class="font-black text-xl text-blue-600 dark:text-blue-400 mb-2" data-en="April 2020" data-zh="民國109年4月">民國109年4月</h4>
-                                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-sm text-slate-600 dark:text-slate-300 font-medium">
-                                        <p data-en="Signed an exclusive global out-licensing agreement for FB825 with LEO Pharma of Denmark." data-zh="將旗下新藥 FB825 獨家授權給國際大廠丹麥 LEO Pharma。">將旗下新藥 FB825 獨家授權給國際大廠丹麥 LEO Pharma。</p>
-                                    </div>
+                            <div class="relative flex flex-row md:flex-col items-center md:items-center md:translate-y-1/2 pl-12 md:pl-0 mt-8 md:mt-0">
+                                <div class="absolute left-[1.3rem] md:hidden w-5 h-5 rounded-full bg-teal-500 border-4 border-white dark:border-slate-900 shadow-md z-20"></div>
+                                <div class="hidden md:flex absolute bottom-[110%] w-6 h-6 bg-teal-500 rounded-full border-4 border-white dark:border-slate-900 shadow-md items-center justify-center z-20">
+                                    <div class="w-2 h-2 bg-white rounded-full"></div>
                                 </div>
-                                <div class="hidden md:block w-2/12"></div>
-                                <div class="hidden md:block w-5/12"></div>
-                            </div>
-
-                            <div class="flex flex-col md:flex-row items-center justify-between w-full">
-                                <div class="hidden md:block w-5/12"></div>
-                                <div class="hidden md:block w-2/12"></div>
-                                <div class="w-full md:w-5/12 text-left pl-0 md:pl-10 relative">
-                                    <div class="absolute left-[-3rem] top-1/2 transform -translate-y-1/2 w-6 h-6 rounded-full bg-teal-500 border-4 border-white dark:border-slate-900 shadow-md hidden md:block z-10"></div>
-                                    <h4 class="font-black text-xl text-teal-600 dark:text-teal-400 mb-2" data-en="2021" data-zh="民國110年">民國110年</h4>
-                                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-sm text-slate-600 dark:text-slate-300 font-medium">
-                                        <p data-en="ON101 successfully cleared Taiwan FDA and formally launched as Fespixon." data-zh="ON101 取得台灣衛福部新藥審核成功取證，正式命名為「速必一」乳膏。">ON101 取得台灣衛福部新藥審核成功取證，正式命名為「速必一」乳膏。</p>
-                                    </div>
+                                <div class="w-full bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-left md:text-center md:mt-8">
+                                    <h4 class="font-black text-lg text-teal-600 dark:text-teal-400 mb-1" data-en="2010 - 2018" data-zh="民國99至107年">民國99至107年</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium" data-en="Initiated clinical trials for DFU novel drug ON101; developed FB825." data-zh="展開糖尿病足部潰瘍新藥 ON101 臨床試驗；同時研發抗體新藥 FB825。">展開糖尿病足部潰瘍新藥 ON101 臨床試驗；同時研發抗體新藥 FB825。</p>
                                 </div>
                             </div>
 
-                            <div class="flex flex-col md:flex-row items-center justify-between w-full">
-                                <div class="w-full md:w-5/12 text-right pr-0 md:pr-10 relative">
-                                    <div class="absolute right-[-3rem] top-1/2 transform -translate-y-1/2 w-6 h-6 rounded-full bg-blue-600 border-4 border-white dark:border-slate-900 shadow-md hidden md:block z-10"></div>
-                                    <h4 class="font-black text-xl text-blue-600 dark:text-blue-400 mb-2" data-en="2022" data-zh="民國111年">民國111年</h4>
-                                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-sm text-slate-600 dark:text-slate-300 font-medium">
-                                        <p data-en="ON101 FDA 510(k) cleared as Bonvadis; received $33.6M milestone for FB825." data-zh="ON101 以醫材 Bonvadis 通過美國 FDA 核准；FB825 獲3,360萬美元簽約金。">ON101 以醫材 Bonvadis 通過美國 FDA 核准；FB825 研發獲 3,360 萬美元合約金，財務大爆發。</p>
-                                    </div>
+                            <div class="relative flex flex-row md:flex-col items-center md:items-center md:-translate-y-1/2 pl-12 md:pl-0 mt-8 md:mt-0">
+                                <div class="absolute left-[1.3rem] md:hidden w-5 h-5 rounded-full bg-blue-600 border-4 border-white dark:border-slate-900 shadow-md z-20"></div>
+                                <div class="hidden md:flex absolute top-[110%] w-6 h-6 bg-blue-600 rounded-full border-4 border-white dark:border-slate-900 shadow-md items-center justify-center z-20">
+                                    <div class="w-2 h-2 bg-white rounded-full"></div>
                                 </div>
-                                <div class="hidden md:block w-2/12"></div>
-                                <div class="hidden md:block w-5/12"></div>
+                                <div class="w-full bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-left md:text-center md:mb-8">
+                                    <h4 class="font-black text-lg text-blue-600 dark:text-blue-400 mb-1" data-en="April 2020" data-zh="民國109年4月">民國109年4月</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium" data-en="Signed an exclusive global out-licensing agreement for FB825 with LEO Pharma." data-zh="將旗下新藥 FB825 獨家授權給國際大廠丹麥 LEO Pharma。">將旗下新藥 FB825 獨家授權給國際大廠丹麥 LEO Pharma。</p>
+                                </div>
                             </div>
 
-                            <div class="flex flex-col md:flex-row items-center justify-between w-full">
-                                <div class="hidden md:block w-5/12"></div>
-                                <div class="hidden md:block w-2/12"></div>
-                                <div class="w-full md:w-5/12 text-left pl-0 md:pl-10 relative">
-                                    <div class="absolute left-[-3rem] top-1/2 transform -translate-y-1/2 w-6 h-6 rounded-full bg-teal-500 border-4 border-white dark:border-slate-900 shadow-md hidden md:block z-10"></div>
-                                    <h4 class="font-black text-xl text-teal-600 dark:text-teal-400 mb-2" data-en="2024" data-zh="民國113年">民國113年</h4>
-                                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-sm text-slate-600 dark:text-slate-300 font-medium">
-                                        <p data-en="Fespixon formally launched in China; actively expanding global device market access." data-zh="「速必一」在中國上市，布局醫保談判，同時持續申請多國慢性傷口醫材准入。">「速必一」在中國上市，布局醫保談判，同時持續申請多國慢性傷口醫材准入。</p>
-                                    </div>
+                            <div class="relative flex flex-row md:flex-col items-center md:items-center md:translate-y-1/2 pl-12 md:pl-0 mt-8 md:mt-0">
+                                <div class="absolute left-[1.3rem] md:hidden w-5 h-5 rounded-full bg-teal-500 border-4 border-white dark:border-slate-900 shadow-md z-20"></div>
+                                <div class="hidden md:flex absolute bottom-[110%] w-6 h-6 bg-teal-500 rounded-full border-4 border-white dark:border-slate-900 shadow-md items-center justify-center z-20">
+                                    <div class="w-2 h-2 bg-white rounded-full"></div>
+                                </div>
+                                <div class="w-full bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-left md:text-center md:mt-8">
+                                    <h4 class="font-black text-lg text-teal-600 dark:text-teal-400 mb-1" data-en="2021" data-zh="民國110年">民國110年</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium" data-en="ON101 formally launched as Fespixon after TFDA approval." data-zh="ON101 取得台灣衛福部新藥審核成功取證，正式命名為「速必一」乳膏。">ON101 取得台灣衛福部新藥審核成功取證，正式命名為「速必一」乳膏。</p>
                                 </div>
                             </div>
+
+                            <div class="relative flex flex-row md:flex-col items-center md:items-center md:-translate-y-1/2 pl-12 md:pl-0 mt-8 md:mt-0">
+                                <div class="absolute left-[1.3rem] md:hidden w-5 h-5 rounded-full bg-blue-600 border-4 border-white dark:border-slate-900 shadow-md z-20"></div>
+                                <div class="hidden md:flex absolute top-[110%] w-6 h-6 bg-blue-600 rounded-full border-4 border-white dark:border-slate-900 shadow-md items-center justify-center z-20">
+                                    <div class="w-2 h-2 bg-white rounded-full"></div>
+                                </div>
+                                <div class="w-full bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-left md:text-center md:mb-8">
+                                    <h4 class="font-black text-lg text-blue-600 dark:text-blue-400 mb-1" data-en="2022" data-zh="民國111年">民國111年</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium" data-en="ON101 cleared FDA as Bonvadis; received $33.6M milestone for FB825." data-zh="ON101 以醫材 Bonvadis 通過美國 FDA 核准；FB825 研發獲 3,360 萬美元合約金，財務大爆發。">ON101 以醫材 Bonvadis 通過美國 FDA 核准；FB825 研發獲 3,360 萬美元合約金，財務大爆發。</p>
+                                </div>
+                            </div>
+
+                            <div class="relative flex flex-row md:flex-col items-center md:items-center md:translate-y-1/2 pl-12 md:pl-0 mt-8 md:mt-0">
+                                <div class="absolute left-[1.3rem] md:hidden w-5 h-5 rounded-full bg-teal-500 border-4 border-white dark:border-slate-900 shadow-md z-20"></div>
+                                <div class="hidden md:flex absolute bottom-[110%] w-6 h-6 bg-teal-500 rounded-full border-4 border-white dark:border-slate-900 shadow-md items-center justify-center z-20">
+                                    <div class="w-2 h-2 bg-white rounded-full"></div>
+                                </div>
+                                <div class="w-full bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-left md:text-center md:mt-8">
+                                    <h4 class="font-black text-lg text-teal-600 dark:text-teal-400 mb-1" data-en="2024" data-zh="民國113年">民國113年</h4>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium" data-en="Fespixon formally launched in China; actively expanding global device access." data-zh="「速必一」在中國上市，布局醫保談判，同時持續申請多國慢性傷口醫材准入。">「速必一」在中國上市，布局醫保談判，同時持續申請多國慢性傷口醫材准入。</p>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -428,81 +442,82 @@
         </section>
 
         <!-- 3. 公司財務 -->
-        <section id="financials" class="page-section py-10">
-            <div class="max-w-7xl mx-auto px-4">
-                <div class="text-center mb-16">
-                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Financial Performance" data-zh="公司財務表現與分析">公司財務表現與分析</h2>
-                    <div class="w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
+        <section id="financials" class="page-section py-6 md:py-10">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Financial Performance" data-zh="公司財務表現與分析">公司財務表現與分析</h2>
+                    <div class="w-16 md:w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-lg" data-en="Profitability" data-zh="獲利能力">獲利能力</h4>
-                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-56 border border-slate-100 dark:border-slate-700">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-12">
+                    <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between w-full overflow-hidden">
+                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-base md:text-lg" data-en="Profitability" data-zh="獲利能力">獲利能力</h4>
+                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-48 md:h-56 border border-slate-100 dark:border-slate-700">
+                            <!-- 使用 lh3 解決防盜鏈 -->
                             <img src="https://lh3.googleusercontent.com/d/1YCmjc0stluHnY32dwzu-BSOZd9HyVy9T" alt="獲利能力折線圖" class="max-w-full max-h-full object-contain">
                         </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-lg" data-en="Solvency" data-zh="償債能力">償債能力</h4>
-                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-56 border border-slate-100 dark:border-slate-700">
+                    <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between w-full overflow-hidden">
+                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-base md:text-lg" data-en="Solvency" data-zh="償債能力">償債能力</h4>
+                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-48 md:h-56 border border-slate-100 dark:border-slate-700">
                             <img src="https://lh3.googleusercontent.com/d/14kIrccFRk9Zy-Ph1sqkMnWmZaQklSb6N" alt="償債能力折線圖" class="max-w-full max-h-full object-contain">
                         </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-lg" data-en="Financial Structure" data-zh="財務結構">財務結構</h4>
-                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-56 border border-slate-100 dark:border-slate-700">
+                    <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between w-full overflow-hidden">
+                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-base md:text-lg" data-en="Financial Structure" data-zh="財務結構">財務結構</h4>
+                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-48 md:h-56 border border-slate-100 dark:border-slate-700">
                             <img src="https://lh3.googleusercontent.com/d/1H34cjOlD43XC1X4hptBCTtje4bWhwy1g" alt="財務結構折線圖" class="max-w-full max-h-full object-contain">
                         </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between lg:col-span-1 md:col-span-1">
-                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-lg" data-en="Operating Performance" data-zh="經營能力">經營能力</h4>
-                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-56 border border-slate-100 dark:border-slate-700">
+                    <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between lg:col-span-1 md:col-span-1 w-full overflow-hidden">
+                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-base md:text-lg" data-en="Operating Performance" data-zh="經營能力">經營能力</h4>
+                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-48 md:h-56 border border-slate-100 dark:border-slate-700">
                             <img src="https://lh3.googleusercontent.com/d/1RiV7eH-t3ZwqFlzs4RsIdW2wb1MXr8mu" alt="經營能力折線圖" class="max-w-full max-h-full object-contain">
                         </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between lg:col-span-2 md:col-span-2">
-                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-lg" data-en="Growth Metrics" data-zh="成長能力指標">成長能力指標</h4>
-                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-56 border border-slate-100 dark:border-slate-700">
+                    <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 flex flex-col justify-between lg:col-span-2 md:col-span-2 w-full overflow-hidden">
+                        <h4 class="font-extrabold text-center mb-4 text-slate-900 dark:text-white text-base md:text-lg" data-en="Growth Metrics" data-zh="成長能力指標">成長能力指標</h4>
+                        <div class="w-full bg-white rounded-xl p-2 flex items-center justify-center h-48 md:h-56 border border-slate-100 dark:border-slate-700">
                             <img src="https://lh3.googleusercontent.com/d/1LEAkMG6X2P_tmBBhI_GOQIFs1v2JLiIg" alt="成長能力指標折線圖" class="max-w-full max-h-full object-contain mx-auto">
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-6 mb-12">
+                <div class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-6 mb-12">
                     <h3 class="text-xl font-bold border-b border-slate-100 dark:border-slate-700 pb-3 text-slate-900 dark:text-white" data-en="Financial Metrics Conclusion" data-zh="財務比率分析結論與評估">財務比率分析結論與評估</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm font-medium">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 text-sm font-medium">
                         <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                            <span class="font-bold text-blue-600 dark:text-blue-400 block mb-2" data-en="📈 Profitability Analysis" data-zh="📈 獲利能力分析">📈 獲利能力分析</span>
+                            <span class="font-bold text-blue-600 dark:text-blue-400 block mb-2 text-base" data-en="📈 Profitability Analysis" data-zh="📈 獲利能力分析">📈 獲利能力分析</span>
                             <p class="text-slate-600 dark:text-slate-300 leading-relaxed" data-en="The huge gap between gross margin and net margin directly reflects the suppression of profits by high R&D expenses. This also implies that Oneness's main revenue is not from traditional manufacturing scale but from technology assets." data-zh="毛利率與淨利率之間的巨大鴻溝，直接反映了高昂研發費用對利潤的壓制，並從側面得知合一主要營收並非產銷規模而是技術資產。">毛利率與淨利率之間的巨大鴻溝，直接反映了高昂研發費用對利潤的壓制，並從側面得知合一主要營收並非產銷規模而是技術資產。</p>
                         </div>
                         <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                            <span class="font-bold text-teal-600 dark:text-teal-400 block mb-2" data-en="🛡️ Solvency Analysis" data-zh="🛡️ 償債能力分析">🛡️ 償債能力分析</span>
+                            <span class="font-bold text-teal-600 dark:text-teal-400 block mb-2 text-base" data-en="🛡️ Solvency Analysis" data-zh="🛡️ 償債能力分析">🛡️ 償債能力分析</span>
                             <p class="text-slate-600 dark:text-slate-300 leading-relaxed" data-en="Current and quick ratios remain at an astonishing 3500% to 6000%; Oneness holds immense cash and short-term assets with almost zero short-term debt pressure, guaranteeing R&D continuity without capital chain breaks." data-zh="流動比率與速動比率長期坐落在 3500% 至 6000% 的驚人水位；合一持有極大量的現金與短期資產，且幾乎沒有短期債務壓力，是為了支持新藥研發活動不會因資金鏈斷裂而中斷。">流動比率與速動比率長期坐落在 3500% 至 6000% 的驚人水位；合一持有極大量的現金與短期資產，且幾乎沒有短期債務壓力，是為了支持新藥研發活動不會因資金鏈斷裂而中斷。</p>
                         </div>
                         <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                            <span class="font-bold text-purple-600 dark:text-purple-400 block mb-2" data-en="🏗️ Financial Structure Analysis" data-zh="🏗️ 財務結構分析">🏗️ 財務結構分析</span>
+                            <span class="font-bold text-purple-600 dark:text-purple-400 block mb-2 text-base" data-en="🏗️ Financial Structure Analysis" data-zh="🏗️ 財務結構分析">🏗️ 財務結構分析</span>
                             <p class="text-slate-600 dark:text-slate-300 leading-relaxed" data-en="The debt ratio remains extremely low at 4.5% to 11%. Operations rely entirely on equity without financial leverage, representing an extremely healthy and conservative framework in the biotech sector." data-zh="負債比率長期維持在 4.5% 至 11% 之間；公司營運幾乎完全仰賴股東資金，不使用財務槓桿，這在生技業是極度健康且保守的表現，顯示其財務風險極低，能給予投資人較高的穩定感。">負債比率長期維持在 4.5% 至 11% 之間；公司營運幾乎完全仰賴股東資金，不使用財務槓桿，這在生技業是極度健康且保守的表現，顯示其財務風險極低，能給予投資人較高的穩定感。</p>
                         </div>
                         <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                            <span class="font-bold text-orange-600 dark:text-orange-400 block mb-2" data-en="⚙️ Operating Performance Analysis" data-zh="⚙️ 經營能力分析">⚙️ 經營能力分析</span>
+                            <span class="font-bold text-orange-600 dark:text-orange-400 block mb-2 text-base" data-en="⚙️ Operating Performance Analysis" data-zh="⚙️ 經營能力分析">⚙️ 經營能力分析</span>
                             <p class="text-slate-600 dark:text-slate-300 leading-relaxed" data-en="Accounts receivable turnover surged to 7921.45% in 2022, resulting from the one-time recognition of international licensing fees rather than factory throughput, proving value creation through IP licensing." data-zh="應收帳款週轉率在 111 年出現極端陡增 (達 7921.45%)；並非來自傳統製造業的工廠產能提升，而是來自國際技術授權金的一次性認列，印證合一的價值並非靠透過賣藥，而是靠技術授權來凸顯其營運價值。">應收帳款週轉率在 111 年出現極端陡增 (達 7921.45%)；並非來自傳統製造業的工廠產能提升，而是來自國際技術授權金的一次性認列，印證合一的價值並非靠透過賣藥，而是靠技術授權來凸顯其營運價值。</p>
                         </div>
                         <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl md:col-span-2">
-                            <span class="font-bold text-rose-600 dark:text-rose-400 block mb-2" data-en="🚀 Growth Metrics Analysis" data-zh="🚀 成長能力分析">🚀 成長能力分析</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 block mb-2 text-base" data-en="🚀 Growth Metrics Analysis" data-zh="🚀 成長能力分析">🚀 成長能力分析</span>
                             <p class="text-slate-600 dark:text-slate-300 leading-relaxed" data-en="Revenue growth demonstrated a vertical leap of 1520.24% in 2022. Oneness exhibits explosive, step-wise jumps following licensing milestones rather than linear growth, matching biotech sector characteristics." data-zh="營收成長率在 111 年出現了 1520.24% 的垂直式增長；合一步是走平穩成長路線，而是隨新藥取得藥證、達成授權里程碑而呈現階梯式、爆發性的跳躍，符合生技業成功後價值瞬間成長的產業特性。">營收成長率在 111 年出現了 1520.24% 的垂直式增長；合一步是走平穩成長路線，而是隨新藥取得藥證、達成授權里程碑而呈現階梯式、爆發性的跳躍，符合生技業成功後價值瞬間成長的產業特性。</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-gradient-to-r from-blue-50 to-teal-50 dark:from-slate-800 dark:to-slate-800 rounded-3xl p-8 border border-blue-100 dark:border-slate-700 shadow-sm">
-                    <h3 class="text-2xl font-bold text-slate-800 dark:text-white mb-4 flex items-center">
+                <div class="bg-gradient-to-r from-blue-50 to-teal-50 dark:from-slate-800 dark:to-slate-800 rounded-3xl p-6 md:p-8 border border-blue-100 dark:border-slate-700 shadow-sm">
+                    <h3 class="text-xl md:text-2xl font-bold text-slate-800 dark:text-white mb-4 flex items-center">
                         <i class="fas fa-chart-line text-blue-600 dark:text-blue-400 mr-3"></i> 
                         <span data-en="The 111 (2022) Financial Breakthrough" data-zh="關鍵轉折：111年財務大好之原因與影響">關鍵轉折：111年財務大好之原因與影響</span>
                     </h3>
-                    <p class="text-slate-700 dark:text-slate-300 leading-relaxed mb-4" data-en="In the 111 fiscal year (2022), Oneness successfully recognized a massive upfront licensing fee from LEO Pharma for its novel drug FB825." data-zh="在 111 年度（2022年），合一生技的財務數據出現了驚人的正向成長。主要原因在於公司成功認列了與國際大廠 LEO Pharma 簽署的 FB825 新藥高額「授權簽約金」。">
+                    <p class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-4" data-en="In the 111 fiscal year (2022), Oneness successfully recognized a massive upfront licensing fee from LEO Pharma for its novel drug FB825." data-zh="在 111 年度（2022年），合一生技的財務數據出現了驚人的正向成長。主要原因在於公司成功認列了與國際大廠 LEO Pharma 簽署的 FB825 新藥高額「授權簽約金」。">
                         在 111 年度（2022年），合一生技的財務數據出現了驚人的正向成長。主要原因在於公司成功認列了與國際大廠 LEO Pharma 簽署的 FB825 新藥高額「授權簽約金」。
                     </p>
-                    <ul class="list-disc pl-5 text-slate-700 dark:text-slate-300 space-y-2 font-medium">
+                    <ul class="list-disc pl-5 text-sm md:text-base text-slate-700 dark:text-slate-300 space-y-2 font-medium">
                         <li><strong class="text-blue-600 dark:text-blue-400" data-en="Impact on Revenue:" data-zh="對營收的影響：">對營收的影響：</strong><span data-en=" Revenue skyrocketed by over 1520%, proving the explosive potential of their business model." data-zh=" 當年營收成長率飆升破 1520%，展現了新藥研發「十年磨一劍」後極強的變現爆發力。"> 當年營收成長率飆升破 1520%，展現了新藥研發「十年磨一劍」後極強的變現爆發力。</span></li>
                         <li><strong class="text-blue-600 dark:text-blue-400" data-en="Impact on Profitability:" data-zh="對獲利的影響：">對獲利的影響：</strong><span data-en=" Net profit margin turned from deep negative to a positive 33.02%." data-zh=" 長期處於負值的淨利率，在該年度瞬間翻正達到 33.02%，不僅大幅改善了累積虧損，更為後續其他藥物（如速必一）的全球臨床試驗注入了極其充沛的現金流。"> 長期處於負值的淨利率，在該年度瞬間翻正達到 33.02%，不僅大幅改善了累積虧損，更為後續其他藥物（如速必一）的全球臨床試驗注入了極其充沛的現金流。</span></li>
                     </ul>
@@ -511,37 +526,37 @@
         </section>
 
         <!-- 4. 產品與版圖 -->
-        <section id="products" class="page-section py-10">
-            <div class="max-w-7xl mx-auto px-4">
+        <section id="products" class="page-section py-6 md:py-10">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
                 <div class="text-center mb-12">
-                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Global Pipeline & Blueprint" data-zh="雙旗艦產品與全球版圖">雙旗艦產品與全球版圖</h2>
-                    <div class="w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Global Pipeline & Blueprint" data-zh="雙旗艦產品與全球版圖">雙旗艦產品與全球版圖</h2>
+                    <div class="w-16 md:w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
                 </div>
                 
                 <div class="mb-16">
-                    <h3 class="text-2xl font-bold text-center text-slate-800 dark:text-white mb-8" data-en="ON101 Strategy Matrix" data-zh="核心研發體系：ON101與雙軌產品布局">核心研發體系：ON101與雙軌產品布局</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <h3 class="text-xl md:text-2xl font-bold text-center text-slate-800 dark:text-white mb-8" data-en="ON101 Strategy Matrix" data-zh="核心研發體系：ON101與雙軌產品布局">核心研發體系：ON101與雙軌產品布局</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                         <div class="flex flex-col">
                             <div class="flip-card cursor-pointer" onclick="toggleCard(this)">
                                 <div class="flip-card-inner">
                                     <div class="flip-card-front">
                                         <div class="w-14 h-14 bg-blue-100 dark:bg-slate-700 text-blue-600 rounded-xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-vial"></i></div>
                                         <h4 class="font-black text-xl" data-en="Core Source: ON101" data-zh="核心源頭：ON101">核心源頭：ON101</h4>
-                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Click for Medical Mechanism" data-zh="點擊翻看詳細醫療機制">點擊翻看詳細醫療機制</p>
+                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Tap for Medical Mechanism" data-zh="點擊翻看詳細醫療機制">點擊翻看詳細醫療機制</p>
                                     </div>
                                     <div class="flip-card-back text-left">
-                                        <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Ointment developed for diabetic patients. High blood sugar causes chronic wound inflammation, hindering recovery, expanding infection, and leading to ulcers and amputation. ON101, composed of Plectranthus amboinicus and Centella asiatica, <span class='text-blue-600 dark:text-blue-400 font-black bg-blue-100 dark:bg-blue-900/50 px-1 rounded shadow-sm'>its efficacy is to suppress inflammation and promote cell regeneration.</span>" data-zh="專為糖尿病患研製之藥膏。糖尿病患因高血糖使傷口長期處於慢性發炎，會阻礙復原、擴大感染甚至引發足潰瘍進而截肢。ON101主要由到手香與積雪草組成，<span class='text-blue-600 dark:text-blue-400 font-black bg-blue-100 dark:bg-blue-900/50 px-1.5 py-0.5 rounded shadow-sm'>功效為抑制發炎並催生細胞再生。</span>">
-                                            專為糖尿病患研製之藥膏。糖尿病患因高血糖使傷口長期處於慢性發炎，會阻礙復原、擴大感染甚至引發足潰瘍進而截肢。ON101主要由到手香與積雪草組成，<span class="text-blue-600 dark:text-blue-400 font-black bg-blue-100 dark:bg-blue-900/50 px-1.5 py-0.5 rounded shadow-sm">功效為抑制發炎並催生細胞再生。</span>
+                                        <p class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Ointment developed for diabetic patients. High blood sugar causes chronic wound inflammation, hindering recovery, expanding infection, and leading to ulcers and amputation. ON101, composed of Plectranthus amboinicus and Centella asiatica, <span class='text-blue-600 dark:text-blue-400 font-black bg-blue-100 dark:bg-blue-900/50 px-1 rounded shadow-sm inline-block mt-1'>its efficacy is to suppress inflammation and promote cell regeneration.</span>" data-zh="專為糖尿病患研製之藥膏。糖尿病患因高血糖使傷口長期處於慢性發炎，會阻礙復原、擴大感染甚至引發足潰瘍進而截肢。ON101主要由到手香與積雪草組成，<span class='text-blue-600 dark:text-blue-400 font-black bg-blue-100 dark:bg-blue-900/50 px-1.5 py-0.5 rounded shadow-sm inline-block mt-1'>功效為抑制發炎並催生細胞再生。</span>">
+                                            專為糖尿病患研製之藥膏。糖尿病患因高血糖使傷口長期處於慢性發炎，會阻礙復原、擴大感染甚至引發足潰瘍進而截肢。ON101主要由到手香與積雪草組成，<span class="text-blue-600 dark:text-blue-400 font-black bg-blue-100 dark:bg-blue-900/50 px-1.5 py-0.5 rounded shadow-sm inline-block mt-1">功效為抑制發炎並催生細胞再生。</span>
                                         </p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <button onclick="startCardSpeech('核心源頭歐恩一零一：為糖尿病患者研製的藥膏，改善因高血糖導致的慢性發炎與截肢風險。由藥草到手香與積雪草組成，能抑制發炎並催生細胞再生。', 'Core Source ON101: An ointment for diabetic patients to prevent chronic inflammation and amputation risks, composed of Plectranthus amboinicus and Centella asiatica to suppress inflammation and promote cell regeneration.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
-                                    <i class="fas fa-play text-blue-600 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <button onclick="startCardSpeech('核心源頭歐恩一零一：為糖尿病患者研製的藥膏，改善因高血糖導致的慢性發炎與截肢風險。由藥草到手香與積雪草組成，能抑制發炎並催生細胞再生。', 'Core Source ON101: An ointment for diabetic patients to prevent chronic inflammation and amputation risks, composed of Plectranthus amboinicus and Centella asiatica to suppress inflammation and promote cell regeneration.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
+                                    <i class="fas fa-play text-blue-600 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                                 </button>
-                                <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
-                                    <i class="fas fa-pause text-emerald-600 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                                <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
+                                    <i class="fas fa-pause text-emerald-600 mr-2 pointer-events-none"></i> <span data-en="Pause" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                                 </button>
                             </div>
                         </div>
@@ -552,21 +567,21 @@
                                     <div class="flip-card-front">
                                         <div class="w-14 h-14 bg-emerald-100 dark:bg-slate-700 text-emerald-600 rounded-xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-capsules"></i></div>
                                         <h4 class="font-black text-xl" data-en="Drug Positioning: Fespixon®" data-zh="新藥定位：速必一®">新藥定位：速必一®</h4>
-                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Click for Drug Details" data-zh="點擊翻看正規新藥定位">點擊翻看正規新藥定位</p>
+                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Tap for Drug Details" data-zh="點擊翻看正規新藥定位">點擊翻看正規新藥定位</p>
                                     </div>
                                     <div class="flip-card-back text-left">
-                                        <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Presented as a formal botanical <span class='text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/50 px-1 rounded shadow-sm font-black'>new drug (Drug)</span>, focusing on treating diabetic foot ulcers. It emphasizes strict new drug registration and clinical data, boasting high margins and patent monopoly barriers." data-zh="合一以正規天然藥草製成的<span class='text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/50 px-1.5 py-0.5 rounded shadow-sm font-black'>新藥（Drug）</span>形式呈現，主打治療糖尿病足部傷口潰瘍。強調其通過嚴格新藥查驗登記與臨床數據，擁有極高利潤與技術專利壟斷屏障。">
+                                        <p class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Presented as a formal botanical <span class='text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/50 px-1 rounded shadow-sm font-black'>new drug (Drug)</span>, focusing on treating diabetic foot ulcers. It emphasizes strict new drug registration and clinical data, boasting high margins and patent monopoly barriers." data-zh="合一以正規天然藥草製成的<span class='text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/50 px-1.5 py-0.5 rounded shadow-sm font-black'>新藥（Drug）</span>形式呈現，主打治療糖尿病足部傷口潰瘍。強調其通過嚴格新藥查驗登記與臨床數據，擁有極高利潤與技術專利壟斷屏障。">
                                             合一以正規天然藥草製成的<span class="text-rose-600 dark:text-rose-400 font-black bg-rose-100 dark:bg-rose-900/50 px-1.5 py-0.5 rounded shadow-sm font-black">新藥（Drug）</span>形式呈現，主打治療糖尿病足部傷口潰瘍。強調其通過嚴格新藥查驗登記與臨床數據，擁有極高利潤與技術專利壟斷屏障。
                                         </p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <button onclick="startCardSpeech('新藥定位速必一：合一以正規的天然藥草所製成的新藥呈現，主打治療糖尿病足部傷口潰瘍，與醫材定位的邦威迪斯形成雙軌對比。', 'Drug Positioning Fespixon: Presented as a formal botanical new drug, focusing on treating diabetic foot ulcers to contrast with the medical device path.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
-                                    <i class="fas fa-play text-blue-600 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <button onclick="startCardSpeech('新藥定位速必一：合一以正規的天然藥草所製成的新藥呈現，主打治療糖尿病足部傷口潰瘍，與醫材定位的邦威迪斯形成雙軌對比。', 'Drug Positioning Fespixon: Presented as a formal botanical new drug, focusing on treating diabetic foot ulcers to contrast with the medical device path.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
+                                    <i class="fas fa-play text-blue-600 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                                 </button>
-                                <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
-                                    <i class="fas fa-pause text-emerald-600 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                                <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
+                                    <i class="fas fa-pause text-emerald-600 mr-2 pointer-events-none"></i> <span data-en="Pause" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                                 </button>
                             </div>
                         </div>
@@ -577,37 +592,36 @@
                                     <div class="flip-card-front">
                                         <div class="w-14 h-14 bg-teal-100 dark:bg-slate-700 text-teal-600 rounded-xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-band-aid"></i></div>
                                         <h4 class="font-black text-xl" data-en="Device Strategy: Bonvadis®" data-zh="醫材戰略：Bonvadis®">醫材戰略：Bonvadis®</h4>
-                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Click for Device Details" data-zh="點擊翻看高階敷料戰略">點擊翻看高階敷料戰略</p>
+                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Tap for Device Details" data-zh="點擊翻看高階敷料戰略">點擊翻看高階敷料戰略</p>
                                     </div>
                                     <div class="flip-card-back text-left">
-                                        <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Strict US/EU definitions on botanical trace elements make statistics difficult, with high clinical costs. Oneness packages it as a high-end physical dressing, <span class='text-teal-600 dark:text-teal-400 bg-teal-100 dark:bg-teal-900/50 px-1 rounded shadow-sm font-black'>entering as a medical device</span> to drastically reduce US/EU access costs." data-zh="歐美對新藥微量成分定義極嚴，草藥易受氣候影響使統計困難且臨床成本高昂。合一將其包裝成高階物理性敷料，<span class='text-teal-600 dark:text-teal-400 bg-teal-100 dark:bg-teal-900/50 px-1.5 py-0.5 rounded shadow-sm font-black'>以醫療器材切入</span>，大幅減少歐美市場准入成本。">
+                                        <p class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Strict US/EU definitions on botanical trace elements make statistics difficult, with high clinical costs. Oneness packages it as a high-end physical dressing, <span class='text-teal-600 dark:text-teal-400 bg-teal-100 dark:bg-teal-900/50 px-1 rounded shadow-sm font-black'>entering as a medical device</span> to drastically reduce US/EU access costs." data-zh="歐美對新藥微量成分定義極嚴，草藥易受氣候影響使統計困難且臨床成本高昂。合一將其包裝成高階物理性敷料，<span class='text-teal-600 dark:text-teal-400 bg-teal-100 dark:bg-teal-900/50 px-1.5 py-0.5 rounded shadow-sm font-black'>以醫療器材切入</span>，大幅減少歐美市場准入成本。">
                                             歐美對新藥微量成分定義極嚴，草藥易受氣候影響使統計困難且臨床成本高昂。合一將其包裝成高階物理性敷料，<span class="text-teal-600 dark:text-teal-400 bg-teal-100 dark:bg-teal-900/50 px-1.5 py-0.5 rounded shadow-sm font-black">以醫療器材切入</span>，大幅減少歐美市場准入成本。
                                         </p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <button onclick="startCardSpeech('醫材戰略邦威迪斯：因應歐美新藥審查嚴格且臨床成本高，合一將其包裝成物理性高階敷料，以醫療器材而非藥材名義進入歐美市場，大幅降低准入成本。', 'Medical Device Strategy Bonvadis: Due to strict western drug regulations, Oneness packaged it as a high-end physical dressing to enter the market as a medical device, reducing costs.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
-                                    <i class="fas fa-play text-blue-600 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <button onclick="startCardSpeech('醫材戰略邦威迪斯：因應歐美新藥審查嚴格且臨床成本高，合一將其包裝成物理性高階敷料，以醫療器材而非藥材名義進入歐美市場，大幅降低准入成本。', 'Medical Device Strategy Bonvadis: Due to strict western drug regulations, Oneness packaged it as a high-end physical dressing to enter the market as a medical device, reducing costs.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
+                                    <i class="fas fa-play text-blue-600 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                                 </button>
-                                <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
-                                    <i class="fas fa-pause text-emerald-600 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                                <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
+                                    <i class="fas fa-pause text-emerald-600 mr-2 pointer-events-none"></i> <span data-en="Pause" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-200 dark:border-slate-700 shadow-lg mb-16">
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-700 shadow-lg mb-16 w-full overflow-hidden">
                     <div class="text-center mb-6">
-                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white" data-en="Global Integrated Market Footprint" data-zh="速必一與Bonvadis全球融合版圖">速必一與Bonvadis全球融合版圖</h3>
-                        <p class="text-sm font-bold text-slate-500 dark:text-slate-400 mt-2" data-en="Blue Pins: Fespixon® (Botanical New Drug) | Teal Pins: Bonvadis® (Medical Device)" data-zh="藍色圖釘：速必一® (植物新藥藥證核准)  |  藍綠色圖釘：Bonvadis® (高階醫療器材上市許可)">藍色圖釘：速必一® (植物新藥藥證核准)  |  藍綠色圖釘：Bonvadis® (高階醫療器材上市許可)</p>
+                        <h3 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white" data-en="Global Integrated Market Footprint" data-zh="速必一與Bonvadis全球融合版圖">速必一與Bonvadis全球融合版圖</h3>
+                        <p class="text-xs md:text-sm font-bold text-slate-500 dark:text-slate-400 mt-2" data-en="Blue Pins: Fespixon® (Botanical New Drug) | Teal Pins: Bonvadis® (Medical Device)" data-zh="藍色圖釘：速必一® (植物新藥藥證核准)  |  藍綠色圖釘：Bonvadis® (高階醫療器材上市許可)">藍色圖釘：速必一® (植物新藥藥證核准)  |  藍綠色圖釘：Bonvadis® (高階醫療器材上市許可)</p>
                     </div>
 
-                    <div class="relative w-full aspect-[2/1] bg-slate-100 dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-inner">
+                    <div class="relative w-full aspect-[4/3] md:aspect-[2/1] bg-slate-100 dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-inner">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg" class="absolute inset-0 w-full h-full object-cover opacity-50 dark:invert" alt="World Map">
                         
-                        <!-- Bonvadis 高階醫材許可 (藍綠色) -->
                         <div class="pin pin-teal" style="top: 32%; left: 20%;" title="Bonvadis: 美國"></div>
                         <div class="pin pin-teal" style="top: 19%; left: 22%;" title="Bonvadis: 加拿大"></div>
                         <div class="pin pin-teal" style="top: 55%; left: 26.5%;" title="Bonvadis: 哥倫比亞"></div>
@@ -621,7 +635,6 @@
                         <div class="pin pin-teal" style="top: 75%; left: 85%;" title="Bonvadis: 澳洲"></div>
                         <div class="pin pin-teal" style="top: 89%; left: 93%;" title="Bonvadis: 紐西蘭"></div>
 
-                        <!-- 速必一新藥許可 (藍色) -->
                         <div class="pin pin-blue" style="top: 40%; left: 83.5%;" title="速必一: 台灣核心總部 & 取得藥證"></div>
                         <div class="pin pin-blue" style="top: 35%; left: 78%;" title="速必一: 中國大陸上市正式銷售"></div>
                         <div class="pin pin-blue" style="top: 39.5%; left: 82%;" title="速必一: 澳門地區"></div>
@@ -632,29 +645,29 @@
                 </div>
 
                 <div>
-                    <h3 class="text-2xl font-bold text-center text-slate-800 dark:text-white mb-8" data-en="Anti-allergic Pipeline: FB825" data-zh="潛力抗體新藥：FB825 戰略布局">潛力抗體新藥：FB825 戰略布局</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <h3 class="text-xl md:text-2xl font-bold text-center text-slate-800 dark:text-white mb-8" data-en="Anti-allergic Pipeline: FB825" data-zh="潛力抗體新藥：FB825 戰略布局">潛力抗體新藥：FB825 戰略布局</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                         <div class="flex flex-col">
                             <div class="flip-card cursor-pointer" onclick="toggleCard(this)">
                                 <div class="flip-card-inner">
                                     <div class="flip-card-front">
                                         <div class="w-14 h-14 bg-indigo-100 dark:bg-slate-700 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-shield-virus"></i></div>
                                         <h4 class="font-black text-xl" data-en="Efficacy & Mechanism" data-zh="主要功效與機制">主要功效與機制</h4>
-                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Click for Mechanism" data-zh="點擊翻看作用機制">點擊翻看作用機制</p>
+                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Tap for Mechanism" data-zh="點擊翻看作用機制">點擊翻看作用機制</p>
                                     </div>
                                     <div class="flip-card-back text-left">
-                                        <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="FB825 is a highly promising antibody drug for atopic dermatitis (severe eczema) and allergic asthma, <span class='text-indigo-600 dark:text-indigo-400 font-black bg-indigo-100 dark:bg-indigo-900/50 px-1 rounded shadow-sm'>targeting and eliminating allergen sources in the body like a precision missile.</span>" data-zh="FB825為合一極具潛力的抗體新藥，是專為異位性皮膚炎（嚴重濕疹）與過敏性氣喘患者所研製的針劑，<span class='text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-1.5 py-0.5 rounded shadow-sm font-black'>如同導彈般精準鎖定並殺死人體內的過敏源製造源。</span>">
-                                            FB825為合一極具潛力的抗體新藥，是專為異位性皮膚炎（嚴重濕疹）與過敏性氣喘患者所研製的針劑，<span class="text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-1.5 py-0.5 rounded shadow-sm font-black">如同導彈般精準鎖定並殺死人體內的過敏源製造源。</span>
+                                        <p class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="FB825 is a highly promising antibody drug for atopic dermatitis (severe eczema) and allergic asthma, <span class='text-indigo-600 dark:text-indigo-400 font-black bg-indigo-100 dark:bg-indigo-900/50 px-1 rounded shadow-sm inline-block mt-1'>targeting and eliminating allergen sources in the body like a precision missile.</span>" data-zh="FB825為合一極具潛力的抗體新藥，是專為異位性皮膚炎（嚴重濕疹）與過敏性氣喘患者所研製的針劑，<span class='text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-1.5 py-0.5 rounded shadow-sm font-black inline-block mt-1'>如同導彈般精準鎖定並殺死人體內的過敏源製造源。</span>">
+                                            FB825為合一極具潛力的抗體新藥，是專為異位性皮膚炎（嚴重濕疹）與過敏性氣喘患者所研製的針劑，<span class="text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-1.5 py-0.5 rounded shadow-sm font-black inline-block mt-1">如同導彈般精準鎖定並殺死人體內的過敏源製造源。</span>
                                         </p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <button onclick="startCardSpeech('艾夫逼八二五主要功效：為合一極有潛力的抗體新藥，專為中重度異位性皮膚炎與過敏性氣喘研製的針劑，如同導彈般鎖定並殺死人體內的過敏源製造源。', 'FB825 Efficacy: A highly promising antibody drug, designed for atopic dermatitis and allergic asthma, acting like a missile to target and eliminate allergens.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
-                                    <i class="fas fa-play text-blue-600 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <button onclick="startCardSpeech('艾夫逼八二五主要功效：為合一極有潛力的抗體新藥，專為中重度異位性皮膚炎與過敏性氣喘研製的針劑，如同導彈般鎖定並殺死人體內的過敏源製造源。', 'FB825 Efficacy: A highly promising antibody drug, designed for atopic dermatitis and allergic asthma, acting like a missile to target and eliminate allergens.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
+                                    <i class="fas fa-play text-blue-600 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                                 </button>
-                                <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
-                                    <i class="fas fa-pause text-emerald-600 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                                <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
+                                    <i class="fas fa-pause text-emerald-600 mr-2 pointer-events-none"></i> <span data-en="Pause" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                                 </button>
                             </div>
                         </div>
@@ -665,21 +678,21 @@
                                     <div class="flip-card-front">
                                         <div class="w-14 h-14 bg-indigo-100 dark:bg-slate-700 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-project-diagram"></i></div>
                                         <h4 class="font-black text-xl" data-en="Strategic Relay" data-zh="策略分工與接力">策略分工與接力</h4>
-                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Click for Business Model" data-zh="點擊翻看國際接力商業模式">點擊翻看國際接力商業模式</p>
+                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Tap for Business Model" data-zh="點擊翻看國際接力商業模式">點擊翻看國際接力商業模式</p>
                                     </div>
                                     <div class="flip-card-back text-left">
-                                        <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Oneness completed early trials in Taiwan, securing core IP; US FDA admitted patients for global benchmark data; finally, Denmark's LEO Pharma handles late-stage trials, NDA, and global commercialization." data-zh="合一在台灣完成前期實驗，掌握核心專利智財權；由美國FDA在當地收治患者，測試提供具國際指標的關鍵數據；最後交由丹麥 LEO Pharma 負責完成後期試驗、申請藥證並全面商業化。">
+                                        <p class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed font-bold" data-en="Oneness completed early trials in Taiwan, securing core IP; US FDA admitted patients for global benchmark data; finally, Denmark's LEO Pharma handles late-stage trials, NDA, and global commercialization." data-zh="合一在台灣完成前期實驗，掌握核心專利智財權；由美國FDA在當地收治患者，測試提供具國際指標的關鍵數據；最後交由丹麥 LEO Pharma 負責完成後期試驗、申請藥證並全面商業化。">
                                             合一在台灣完成前期實驗，掌握核心專利智財權；由美國FDA在當地收治患者，測試提供具國際指標的關鍵數據；最後交由丹麥 LEO Pharma 負責完成後期試驗、申請藥證並全面商業化。
                                         </p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <button onclick="startCardSpeech('策略分工接力：合一在台灣完成前期實驗並掌握智慧財產權，美國提供國際指標數據，最後交由丹麥利奧製藥負責後期臨床與全球商業化銷售。', 'Strategic Relay Model: Oneness completes early trials and holds IP in Taiwan, the US generates clinical data, and Denmark LEO Pharma covers late-stage R&D and global marketing.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
-                                    <i class="fas fa-play text-blue-600 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <button onclick="startCardSpeech('策略分工接力：合一在台灣完成前期實驗並掌握智慧財產權，美國提供國際指標數據，最後交由丹麥利奧製藥負責後期臨床與全球商業化銷售。', 'Strategic Relay Model: Oneness completes early trials and holds IP in Taiwan, the US generates clinical data, and Denmark LEO Pharma covers late-stage R&D and global marketing.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
+                                    <i class="fas fa-play text-blue-600 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                                 </button>
-                                <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
-                                    <i class="fas fa-pause text-emerald-600 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                                <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
+                                    <i class="fas fa-pause text-emerald-600 mr-2 pointer-events-none"></i> <span data-en="Pause" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                                 </button>
                             </div>
                         </div>
@@ -690,10 +703,10 @@
                                     <div class="flip-card-front">
                                         <div class="w-14 h-14 bg-indigo-100 dark:bg-slate-700 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-history"></i></div>
                                         <h4 class="font-black text-xl" data-en="R&D Milestones" data-zh="研發進度與里程碑">研發進度與里程碑</h4>
-                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Click for Milestones" data-zh="點擊翻看重要歷史進程">點擊翻看重要歷史進程</p>
+                                        <p class="text-sm font-medium text-slate-400 mt-2" data-en="Tap for Milestones" data-zh="點擊翻看重要歷史進程">點擊翻看重要歷史進程</p>
                                     </div>
                                     <div class="flip-card-back text-left">
-                                        <ul class="text-sm font-bold text-slate-700 dark:text-slate-200 space-y-2">
+                                        <ul class="text-sm font-bold text-slate-700 dark:text-slate-200 space-y-3 md:space-y-2">
                                             <li><strong data-en="2011" data-zh="民100年">民100年</strong>: <span data-en="R&D by Fountain Biopharma." data-zh="由泉盛生技企業研發。">由泉盛生技企業研發。</span></li>
                                             <li><strong data-en="2019" data-zh="民108年">民108年</strong>: <span data-en="Taken over by Oneness after merger." data-zh="泉盛併入合一後由合一接手。">泉盛併入合一後由合一接手。</span></li>
                                             <li><strong data-en="2020" data-zh="民109年">民109年</strong>: <span data-en="Core rights licensed to LEO Pharma." data-zh="核心權利授權給丹麥 LEO Pharma。">核心權利授權給丹麥 LEO Pharma。</span></li>
@@ -703,12 +716,12 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-center space-x-3 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                                <button onclick="startCardSpeech('研發進度里程碑：民國100年由泉盛研發，108年併入合一，109年授權丹麥利奧製藥，111年美國臨床成功獲得高額簽約金，113年於美國開始劑型試驗。', 'Timeline Milestones: Developed by Quansheng in 2011, merged into Oneness in 2019, licensed to LEO Pharma in 2020, received 33.6 million dollars in 2022, and initiated formulation trials in 2024.', this)" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
-                                    <i class="fas fa-play text-blue-600 mr-2"></i> <span data-en="Play" data-zh="開始播放">開始播放</span>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <button onclick="startCardSpeech('研發進度里程碑：民國100年由泉盛研發，108年併入合一，109年授權丹麥利奧製藥，111年美國臨床成功獲得高額簽約金，113年於美國開始劑型試驗。', 'Timeline Milestones: Developed by Quansheng in 2011, merged into Oneness in 2019, licensed to LEO Pharma in 2020, received 33.6 million dollars in 2022, and initiated formulation trials in 2024.', this, arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 transition-colors flex items-center" title="開始播放">
+                                    <i class="fas fa-play text-blue-600 mr-2 pointer-events-none"></i> <span data-en="Play" data-zh="開始播放" class="pointer-events-none">開始播放</span>
                                 </button>
-                                <button onclick="togglePauseResumeCardSpeech()" class="px-4 py-2 bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
-                                    <i class="fas fa-pause text-emerald-600 mr-2"></i> <span data-en="Pause/Resume" data-zh="暫停/繼續">暫停/繼續</span>
+                                <button onclick="togglePauseResumeCardSpeech(arguments[0] || window.event)" class="px-4 py-2 flex-grow sm:flex-grow-0 justify-center bg-white dark:bg-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-emerald-50 transition-colors flex items-center" title="暫停/繼續">
+                                    <i class="fas fa-pause text-emerald-600 mr-2 pointer-events-none"></i> <span data-en="Pause" data-zh="暫停/繼續" class="pointer-events-none">暫停/繼續</span>
                                 </button>
                             </div>
                         </div>
@@ -719,14 +732,14 @@
         </section>
 
         <!-- 5. 商業模式 -->
-        <section id="business" class="page-section py-10">
-            <div class="max-w-7xl mx-auto px-4">
+        <section id="business" class="page-section py-6 md:py-10">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
                 <div class="text-center mb-12">
                     <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Business Model Canvas" data-zh="TP 商業模式九宮格">TP 商業模式九宮格</h2>
-                    <p class="text-slate-500 dark:text-slate-400" data-en="Flexible global monetization strategy via direct sales and licensing." data-zh="透過自銷與授權雙軌並行，打造彈性變現策略">透過自銷與授權雙軌並行，打造彈性變現策略</p>
+                    <p class="text-sm md:text-base text-slate-500 dark:text-slate-400" data-en="Flexible global monetization strategy via direct sales and licensing." data-zh="透過自銷與授權雙軌並行，打造彈性變現策略">透過自銷與授權雙軌並行，打造彈性變現策略</p>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 bg-slate-100 dark:bg-slate-900 p-6 rounded-3xl">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 bg-slate-100 dark:bg-slate-900 p-4 md:p-6 rounded-3xl">
                     <div class="bmc-box lg:row-span-2">
                         <div class="flex items-center text-blue-600 dark:text-blue-400 mb-2"><i class="fas fa-handshake mr-2 text-lg"></i> <h4 class="font-bold text-sm" data-en="Key Partners" data-zh="關鍵合作夥伴">關鍵合作夥伴</h4></div>
                         <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-4 mt-3">
@@ -806,7 +819,7 @@
 
                     <div class="bmc-box lg:col-span-3">
                         <div class="flex items-center text-green-600 dark:text-green-400 mb-2"><i class="fas fa-coins mr-2 text-lg"></i> <h4 class="font-bold text-sm" data-en="Revenue Streams (Flexible & Diverse)" data-zh="收益來源 (多元彈性)">收益來源 (多元彈性)</h4></div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 text-sm text-slate-600 dark:text-slate-300">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-sm text-slate-600 dark:text-slate-300">
                             <div><i class="fas fa-check-circle text-green-500 dark:text-green-400 mr-2"></i><span data-en="Direct Sales: 100% profit from drug sales" data-zh="自銷模式：藥品直接銷售收入 (100% 利潤)">自銷模式：藥品直接銷售收入 (100% 利潤)</span></div>
                             <div><i class="fas fa-check-circle text-green-500 dark:text-green-400 mr-2"></i><span data-en="Licensing: High upfront payments" data-zh="授權模式：高額海外授權首付款">授權模式：高額海外授權首付款</span></div>
                             <div><i class="fas fa-check-circle text-green-500 dark:text-green-400 mr-2"></i><span data-en="Milestones: Payments based on R&D/Launch progress" data-zh="開發進度：研發/上市里程碑金 (Milestones)">開發進度：研發/上市里程碑金 (Milestones)</span></div>
@@ -818,45 +831,45 @@
         </section>
 
         <!-- 6. 競爭動態 -->
-        <section id="strategy" class="page-section py-10">
-            <div class="max-w-7xl mx-auto px-4">
-                <div class="text-center mb-16">
-                    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Competitive Dynamics Analysis" data-zh="動態分析：高風險與高報酬的結構">動態分析：高風險與高報酬的結構</h2>
-                    <div class="w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
+        <section id="strategy" class="page-section py-6 md:py-10">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Competitive Dynamics Analysis" data-zh="動態分析：高風險與高報酬的結構">動態分析：高風險與高報酬的結構</h2>
+                    <div class="w-16 md:w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
                 </div>
                 
-                <div class="space-y-8">
-                    <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
-                        <h3 class="text-xl font-bold mb-4 text-blue-600 dark:text-blue-400" data-en="1. Diversified Revenue Model: Technology Licensing at Core" data-zh="1. 多元化營收模式：以技術授權為核心">1. 多元化營收模式：以技術授權為核心</h3>
-                        <p class="text-slate-600 dark:text-slate-300 mb-4 font-medium" data-en="Oneness generates explosive and phased revenue rather than just stable product sales." data-zh="合一並非僅靠穩定的商品銷售獲利，其收益來源具備「爆發性」與「階段性」：">合一並非僅靠穩定的商品銷售獲利，其收益來源具備「爆發性」與「階段性」：</p>
-                        <ul class="list-disc pl-5 space-y-3 text-slate-600 dark:text-slate-400">
+                <div class="space-y-6 md:space-y-8">
+                    <div class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                        <h3 class="text-lg md:text-xl font-bold mb-4 text-blue-600 dark:text-blue-400" data-en="1. Diversified Revenue Model: Technology Licensing at Core" data-zh="1. 多元化營收模式：以技術授權為核心">1. 多元化營收模式：以技術授權為核心</h3>
+                        <p class="text-sm md:text-base text-slate-600 dark:text-slate-300 mb-4 font-medium" data-en="Oneness generates explosive and phased revenue rather than just stable product sales." data-zh="合一並非僅靠穩定的商品銷售獲利，其收益來源具備「爆發性」與「階段性」：">合一並非僅靠穩定的商品銷售獲利，其收益來源具備「爆發性」與「階段性」：</p>
+                        <ul class="list-disc pl-5 space-y-3 text-sm md:text-base text-slate-600 dark:text-slate-400">
                             <li><strong class="text-slate-800 dark:text-slate-100" data-en="Licensing & Milestones: " data-zh="授權金與里程碑金 (Licensing & Milestones)： ">授權金與里程碑金 (Licensing & Milestones)： </strong><span data-en="Main revenue source during R&D." data-zh="這是合一在研發階段主要的收入來源。透過將新藥授權給國際藥廠，合一能收取首付款及後續研發目標分潤。">這是合一在研發階段主要的收入來源。透過將新藥授權給國際藥廠，合一能收取首付款及後續研發目標分潤。</span></li>
                             <li><strong class="text-slate-800 dark:text-slate-100" data-en="Royalties: " data-zh="權利金 (Royalties)： ">權利金 (Royalties)： </strong><span data-en="Long-term profit sharing based on actual regional sales post-launch." data-zh="產品上市後，合一可根據授權地區的實際銷售額，按比例獲得長期的利潤分享。">產品上市後，合一可根據授權地區的實際銷售額，按比例獲得長期的利潤分享。</span></li>
                             <li><strong class="text-slate-800 dark:text-slate-100" data-en="Product Sales: " data-zh="產品銷售收入： ">產品銷售收入： </strong><span data-en="Revenue from Fespixon is materializing." data-zh="隨著旗艦產品「速必一」在台灣及東南亞上市，銷售收入已開始逐步體現。">隨著旗艦產品「速必一」在台灣及東南亞上市，銷售收入已開始逐步體現。</span></li>
                         </ul>
                     </div>
 
-                    <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
-                        <h3 class="text-xl font-bold mb-4 text-rose-600 dark:text-rose-400" data-en="2. Exceptionally High R&D Expenditures" data-zh="2. 極高的研究開發成本">2. 極高的研究開發成本</h3>
-                        <p class="text-slate-600 dark:text-slate-300 mb-4 font-medium" data-en="Focusing on 'First-in-class' drugs leads to massive capital consumption:" data-zh="長期投資的壓力，合一將資源集中於「全球首創」 (First-in-class) 的藥物研發，這導致了龐大的資金消耗：">長期投資的壓力，合一將資源集中於「全球首創」 (First-in-class) 的藥物研發，這導致了龐大的資金消耗：</p>
-                        <ul class="list-disc pl-5 space-y-3 text-slate-600 dark:text-slate-400">
+                    <div class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                        <h3 class="text-lg md:text-xl font-bold mb-4 text-rose-600 dark:text-rose-400" data-en="2. Exceptionally High R&D Expenditures" data-zh="2. 極高的研究開發成本">2. 極高的研究開發成本</h3>
+                        <p class="text-sm md:text-base text-slate-600 dark:text-slate-300 mb-4 font-medium" data-en="Focusing on 'First-in-class' drugs leads to massive capital consumption:" data-zh="長期投資的壓力，合一將資源集中於「全球首創」 (First-in-class) 的藥物研發，這導致了龐大的資金消耗：">長期投資的壓力，合一將資源集中於「全球首創」 (First-in-class) 的藥物研發，這導致了龐大的資金消耗：</p>
+                        <ul class="list-disc pl-5 space-y-3 text-sm md:text-base text-slate-600 dark:text-slate-400">
                             <li><strong class="text-slate-800 dark:text-slate-100" data-en="High R&D Ratio: " data-zh="研發支出占比極大： ">研發支出占比極大： </strong><span data-en="R&D expenses take up over 80% of operating expenses." data-zh="研發費用佔營業費用的比例極高，反映出公司現階段仍以臨床試驗與技術開發為絕對重心。">研發費用佔營業費用的比例極高，反映出公司現階段仍以臨床試驗與技術開發為絕對重心。</span></li>
                             <li><strong class="text-slate-800 dark:text-slate-100" data-en="Long Cycle & High Risk: " data-zh="研發週期長且風險高： ">研發週期長且風險高： </strong><span data-en="New drugs take 12-16 years to approve, meaning long-term cash outflows." data-zh="新藥從研發到核准上市往往耗時 12 至 16 年，這意味著公司必須承受長期的現金流出。">新藥從研發到核准上市往往耗時 12 至 16 年，這意味著公司必須承受長期的現金流出。</span></li>
                         </ul>
                     </div>
 
-                    <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
-                        <h3 class="text-xl font-bold mb-4 text-teal-600 dark:text-teal-400" data-en="3. Intense Contrast Between Gross and Net Margins" data-zh="3. 毛利率與淨利率的強烈對比">3. 毛利率與淨利率的強烈對比</h3>
-                        <p class="text-slate-600 dark:text-slate-300 mb-4 font-medium" data-en="Financials show dual nature of 'High Product Value' and 'High Operating Burden':" data-zh="合一的財務報表同時展現了「高產品價值」與「高營運負擔」的雙重性質：">合一的財務報表同時展現了「高產品價值」與「高營運負擔」的雙重性質：</p>
-                        <ul class="list-disc pl-5 space-y-3 text-slate-600 dark:text-slate-400">
+                    <div class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                        <h3 class="text-lg md:text-xl font-bold mb-4 text-teal-600 dark:text-teal-400" data-en="3. Intense Contrast Between Gross and Net Margins" data-zh="3. 毛利率與淨利率的強烈對比">3. 毛利率與淨利率的強烈對比</h3>
+                        <p class="text-sm md:text-base text-slate-600 dark:text-slate-300 mb-4 font-medium" data-en="Financials show dual nature of 'High Product Value' and 'High Operating Burden':" data-zh="合一的財務報表同時展現了「高產品價值」與「高營運負擔」的雙重性質：">合一的財務報表同時展現了「高產品價值」與「高營運負擔」的雙重性質：</p>
+                        <ul class="list-disc pl-5 space-y-3 text-sm md:text-base text-slate-600 dark:text-slate-400">
                             <li><strong class="text-slate-800 dark:text-slate-100" data-en="High Gross Margin (Product Value): " data-zh="高毛利率（代表產品價值）： ">高毛利率（代表產品價值）： </strong><span data-en="Shows strong market competitiveness once revenue is generated." data-zh="毛利率維持高水平。顯示其產品具備極高的市場競爭力與技術壟斷性，一旦產生營收，邊際利潤非常可觀。">毛利率維持高水平。顯示其產品具備極高的市場競爭力與技術壟斷性，一旦產生營收，邊際利潤非常可觀。</span></li>
                             <li><strong class="text-slate-800 dark:text-slate-100" data-en="Volatile Net Margin (R&D Risk): " data-zh="劇烈波動的淨利率（代表研發風險）： ">劇烈波動的淨利率（代表研發風險）： </strong><span data-en="Long-term losses due to heavy R&D, but major milestones flip profitability instantly." data-zh="在多數研發年份，營業費用遠超營業收入，呈現極高虧損。但當新藥成功授權認列里程碑金時，淨利會隨之轉正，展現強大獲利爆發力。">在多數研發年份，營業費用遠超營業收入，呈現極高虧損。但當新藥成功授權認列里程碑金時，淨利會隨之轉正，展現強大獲利爆發力。</span></li>
                         </ul>
                     </div>
 
-                    <div class="p-8 rounded-2xl shadow-lg border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white transition-colors duration-300">
-                        <h3 class="text-xl font-bold mb-4 text-blue-600 dark:text-yellow-400" data-en="Summary" data-zh="總結"><i class="fas fa-flag-checkered mr-2"></i>總結</h3>
-                        <p class="leading-relaxed font-semibold" data-en="Oneness operates on a 'High Risk, High Reward' structure. Massive R&D causes paper losses, but high margins prove their asset value. Future profitability relies on securing milestones and expanding global sales." data-zh="合一目前的財務狀態屬於「高風險、高報酬」結構。雖然極高的研發投入導致帳面經常性虧損，但其極高的毛利率證明了其技術資產的含金量。公司未來的獲利關鍵在於能否持續完成臨床里程碑以獲取授權金，並加速「速必一」與「Bonvadis」醫材的全球銷售滲透，將「研發成果」轉化為穩定的「權利金與銷售現金流」。">
+                    <div class="p-6 md:p-8 rounded-2xl shadow-lg border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-white transition-colors duration-300">
+                        <h3 class="text-lg md:text-xl font-bold mb-4 text-blue-600 dark:text-yellow-400" data-en="Summary" data-zh="總結"><i class="fas fa-flag-checkered mr-2"></i>總結</h3>
+                        <p class="text-sm md:text-base leading-relaxed font-semibold" data-en="Oneness operates on a 'High Risk, High Reward' structure. Massive R&D causes paper losses, but high margins prove their asset value. Future profitability relies on securing milestones and expanding global sales." data-zh="合一目前的財務狀態屬於「高風險、高報酬」結構。雖然極高的研發投入導致帳面經常性虧損，但其極高的毛利率證明了其技術資產的含金量。公司未來的獲利關鍵在於能否持續完成臨床里程碑以獲取授權金，並加速「速必一」與「Bonvadis」醫材的全球銷售滲透，將「研發成果」轉化為穩定的「權利金與銷售現金流」。">
                             合一目前的財務狀態屬於**「高風險、高報酬」**結構。雖然極高的研發投入導致帳面經常性虧損，但其極高的毛利率證明了其技術資產的含金量。公司未來的獲利關鍵在於能否持續完成臨床里程碑以獲取授權金，並加速「速必一」與「Bonvadis」醫材的全球銷售滲透，將「研發成果」轉化為穩定的「權利金與銷售現金流」。
                         </p>
                     </div>
@@ -865,17 +878,17 @@
         </section>
 
         <!-- 7. 成長策略 -->
-        <section id="growth_strategy" class="page-section py-10">
-            <div class="max-w-7xl mx-auto px-4">
-                <div class="text-center mb-16">
-                    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Growth Strategy based on SCP & Five Forces" data-zh="基於SCP與五力分析之成長策略">基於SCP與五力分析之成長策略</h2>
-                    <div class="w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
+        <section id="growth_strategy" class="page-section py-6 md:py-10">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Growth Strategy based on SCP & Five Forces" data-zh="基於SCP與五力分析之成長策略">基於SCP與五力分析之成長策略</h2>
+                    <div class="w-16 md:w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-12">
                     <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
                         <h3 class="text-lg font-bold text-blue-600 dark:text-blue-400 mb-4 flex items-center" data-en="1. SCP Analysis (Structure-Conduct-Performance)" data-zh="一、 SCP 分析（結構—行為—績效）"><i class="fas fa-project-diagram mr-2"></i>一、 SCP 分析（結構—行為—績效）</h3>
-                        <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                        <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 font-medium">
                             <p data-en="Structure: Biotech sector features high entry barriers and strict regulations. Oneness targets DFU unmet medical needs." data-zh="結構 (Structure)： 生技新藥產業具備高進入障礙、技術密集且受嚴格法規監管的特性。合一鎖定全球糖尿病足潰瘍（DFU）等未被滿足需求的利基市場，市場規模隨人口老化持續成長。"><strong>結構 (Structure)：</strong> 生技新藥產業具備高進入障礙、技術密集且受嚴格法規監管的特性。合一鎖定全球糖尿病足潰瘍（DFU）等未被滿足需求的利基市場，市場規模隨人口老化持續成長。</p>
                             <p data-en="Conduct: Utilizing a dual-track model. Self-selling in home markets for 100% profits, licensing out globally (e.g. CR Double-Crane, APEX) to accelerate scaling." data-zh="行為 (Conduct)： 採取「雙軌商業模式」。核心標竿市場（如台灣）自建團隊掌握 100% 利潤；國際市場則透過技術授權或經銷合作（如華潤雙鶴、APEX）降低整體風險並加速市場規模化。"><strong>行為 (Conduct)：</strong> 採取「雙軌商業模式」。核心標竿市場（如台灣）自建團隊掌握 100% 利潤；國際市場則透過技術授權或經銷合作（如華潤雙鶴、APEX）降低整體風險並加速市場規模化。</p>
                             <p data-en="Performance: Regular R&D investments yield losses, but licensing milestones yield explosive vertical revenue growth (e.g. 1520% in 2022)." data-zh="績效 (Performance)： 研發費用極高導致常態性虧損，但一旦新藥授權或里程碑達成（如111年），便能實現爆發性的營收垂直增長（達 1520.24%）。"><strong>績效 (Performance)：</strong> 研發費用極高導致常態性虧損，但一旦新藥授權或里程碑達成（如111年），便能實現爆發性的營收垂直增長（達 1520.24%）。</p>
@@ -884,7 +897,7 @@
 
                     <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
                         <h3 class="text-lg font-bold text-teal-600 dark:text-teal-400 mb-4 flex items-center" data-en="2. Porter's Five Forces Conclusion" data-zh="二、 五力分析結論"><i class="fas fa-hand-rock mr-2"></i>二、 五力分析結論</h3>
-                        <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                        <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 font-medium">
                             <p data-en="Existing Rivals & Substitutes (Moderate): High competitiveness but Oneness owns first-in-class assets giving an absolute advantage over Regranex." data-zh="現有競爭者與替代品威脅（中等）： 競爭激烈。但核心產品「速必一」為全球首創且具備優異臨床數據，與目前市面唯一藥物 Regranex 相比極具競爭優勢。"><strong>現有競爭者與替代品威脅（中等）：</strong> 競爭激烈。但核心產品「速必一」為全球首創且具備優異臨床數據，與目前市面唯一藥物 Regranex 相比極具競爭優勢。</p>
                             <p data-en="New Entrants (Extremely Low): New drug development usually takes 12-16 years with a massive capital and tech barrier." data-zh="潛在進入者威脅（極低）： 新藥開發耗時長（通常需 12-16 年）且資金、技術門檻與法規審查壁壘極高。"><strong>潛在進入者威脅（極低）：</strong> 新藥開發耗時長（通常需 12-16 年）且資金、技術門檻與法規審查壁壘極高。</p>
                             <p data-en="Bargaining Power (High): Heavily relying on elite R&D personnel (suppliers), while dealing with massive global pharma corporations (buyers)." data-zh="供應商與購買者議價能力（偏高）： 公司高度依賴專業頂尖研發人才（供應商）；且技術授權對象多為大型國際藥廠，對方具備強大的商業談判實力。"><strong>供應商與購買者議價能力（偏高）：</strong> 公司高度依賴專業頂尖研發人才（供應商）；且技術授權對象多為大型國際藥廠，對方具備強大的商業談判實力。</p>
@@ -892,7 +905,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
                     <h3 class="text-xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-3" data-en="3. Four Core Growth Strategies" data-zh="三、 合一生技四大核心成長策略">三、 合一生技四大核心成長策略</h3>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
@@ -932,55 +945,55 @@
         </section>
 
         <!-- 8. 互動測驗問答 -->
-        <section id="quiz" class="page-section py-10">
-            <div class="max-w-4xl mx-auto px-4">
-                <div class="text-center mb-12">
-                    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Interactive Learning Quiz" data-zh="合一生技互動學習測驗">合一生技互動學習測驗</h2>
-                    <div class="w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full mb-4"></div>
-                    <p class="text-sm text-slate-500" data-en="Select an option to receive real-time feedback and detailed explanations." data-zh="點選選項即可即時獲得對錯反饋與詳細解析！">點選選項即可即時獲得對錯反饋與詳細解析！</p>
+        <section id="quiz" class="page-section py-6 md:py-10">
+            <div class="max-w-4xl mx-auto px-4 md:px-6">
+                <div class="text-center mb-8 md:mb-12">
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Interactive Learning Quiz" data-zh="合一生技互動學習測驗">合一生技互動學習測驗</h2>
+                    <div class="w-16 md:w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full mb-4"></div>
+                    <p class="text-xs md:text-sm text-slate-500" data-en="Select an option to receive real-time feedback and detailed explanations." data-zh="點選選項即可即時獲得對錯反饋與詳細解析！">點選選項即可即時獲得對錯反饋與詳細解析！</p>
                     
-                    <button onclick="resetQuiz()" class="mt-4 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition-all shadow-md">
+                    <button onclick="resetQuiz()" class="mt-6 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-all shadow-md w-full md:w-auto">
                         <i class="fas fa-undo mr-1"></i> <span data-en="Try Again" data-zh="再試一次">再試一次</span>
                     </button>
                 </div>
 
-                <div class="space-y-8" id="quiz-container">
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
-                        <h3 class="font-bold text-base text-slate-900 dark:text-white mb-4" data-en="Q1. What is the main medical indication targeted by Oneness Biotech's flagship product, Fespixon?" data-zh="Q1. 合一生技的旗艦產品「速必一」，主要針對下列哪一項醫療需求開發?">Q1. 合一生技的旗艦產品「速必一」，主要針對下列哪一項醫療需求開發?</h3>
+                <div class="space-y-6 md:space-y-8" id="quiz-container">
+                    <div class="bg-white dark:bg-slate-800 p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
+                        <h3 class="font-bold text-sm md:text-base text-slate-900 dark:text-white mb-4" data-en="Q1. What is the main medical indication targeted by Oneness Biotech's flagship product, Fespixon?" data-zh="Q1. 合一生技的旗艦產品「速必一」，主要針對下列哪一項醫療需求開發?">Q1. 合一生技的旗艦產品「速必一」，主要針對下列哪一項醫療需求開發?</h3>
                         <div class="grid grid-cols-1 gap-3">
-                            <button onclick="checkAnswer(this, 'A', 'B', '「速必一」是全球首創針對糖尿病足部傷口潰瘍的多目標靶向植物新藥，旨在促進傷口癒合，解決病患面臨截肢風險的醫療需求', 'Fespixon is the world first botanical new drug targeting diabetic foot ulcers, aiming to promote healing and resolve amputation risks.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Targeted Liver Cancer Therapy" data-zh="(A) 肝癌標靶治療">(A) 肝癌標靶治療</span></button>
-                            <button onclick="checkAnswer(this, 'B', 'B', '「速必一」是全球首創針對糖尿病足部傷口潰瘍的多目標靶向植物新藥，旨在促進傷口癒合，解決病患面臨截肢風險的醫療需求', 'Fespixon is the world first botanical new drug targeting diabetic foot ulcers, aiming to promote healing and resolve amputation risks.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Diabetic Foot Ulcers (DFU)" data-zh="(B) 糖尿病足部傷口潰瘍（DFU）">(B) 糖尿病足部傷口潰瘍（DFU）</span></button>
-                            <button onclick="checkAnswer(this, 'C', 'B', '「速必一」是全球首創針對糖尿病足部傷口潰瘍的多目標靶向植物新藥，旨在促進傷口癒合，解決病患面臨截肢風險的醫療需求', 'Fespixon is the world first botanical new drug targeting diabetic foot ulcers, aiming to promote healing and resolve amputation risks.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Atopic Dermatitis" data-zh="(C) 中重度異位性皮膚炎">(C) 中重度異位性皮膚炎</span></button>
+                            <button onclick="checkAnswer(this, 'A', 'B', '「速必一」是全球首創針對糖尿病足部傷口潰瘍的多目標靶向植物新藥，旨在促進傷口癒合，解決病患面臨截肢風險的醫療需求', 'Fespixon is the world first botanical new drug targeting diabetic foot ulcers, aiming to promote healing and resolve amputation risks.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Targeted Liver Cancer Therapy" data-zh="(A) 肝癌標靶治療">(A) 肝癌標靶治療</span></button>
+                            <button onclick="checkAnswer(this, 'B', 'B', '「速必一」是全球首創針對糖尿病足部傷口潰瘍的多目標靶向植物新藥，旨在促進傷口癒合，解決病患面臨截肢風險的醫療需求', 'Fespixon is the world first botanical new drug targeting diabetic foot ulcers, aiming to promote healing and resolve amputation risks.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Diabetic Foot Ulcers (DFU)" data-zh="(B) 糖尿病足部傷口潰瘍（DFU）">(B) 糖尿病足部傷口潰瘍（DFU）</span></button>
+                            <button onclick="checkAnswer(this, 'C', 'B', '「速必一」是全球首創針對糖尿病足部傷口潰瘍的多目標靶向植物新藥，旨在促進傷口癒合，解決病患面臨截肢風險的醫療需求', 'Fespixon is the world first botanical new drug targeting diabetic foot ulcers, aiming to promote healing and resolve amputation risks.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Atopic Dermatitis" data-zh="(C) 中重度異位性皮膚炎">(C) 中重度異位性皮膚炎</span></button>
                         </div>
                         <div class="quiz-feedback hidden mt-4 p-4 rounded-xl text-sm"></div>
                     </div>
 
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
-                        <h3 class="font-bold text-base text-slate-900 dark:text-white mb-4" data-en="Q2. Biotech R&D is highly costly. What is another core revenue stream for Oneness besides product sales?" data-zh="Q2. 生技公司研發新藥非常花錢，合一生技除了賣藥，還有哪一種主要的收入來源？">Q2. 生技公司研發新藥非常花錢，合一生技除了賣藥，還有哪一種主要的收入來源？</h3>
+                    <div class="bg-white dark:bg-slate-800 p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
+                        <h3 class="font-bold text-sm md:text-base text-slate-900 dark:text-white mb-4" data-en="Q2. Biotech R&D is highly costly. What is another core revenue stream for Oneness besides product sales?" data-zh="Q2. 生技公司研發新藥非常花錢，合一生技除了賣藥，還有哪一種主要的收入來源？">Q2. 生技公司研發新藥非常花錢，合一生技除了賣藥，還有哪一種主要的收入來源？</h3>
                         <div class="grid grid-cols-1 gap-3">
-                            <button onclick="checkAnswer(this, 'A', 'A', '合一採取「研發與授權並行」的商業模式。當新藥研發達到特定階段，可以授權給國際藥廠，並向其收取簽約金、里程碑金及後續的銷售權利金', 'Oneness implements a dual R&D and licensing business model. When reaching specific clinical phases, they can license out to secure upfront payments and milestones.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Upfront and Milestone Licensing Fees" data-zh="(A) 將技術授權給其他大藥廠收取的「授權金」">(A) 將技術授權給其他大藥廠收取的「授權金」</span></button>
-                            <button onclick="checkAnswer(this, 'B', 'A', '合一採取「研發與授權並行」的商業模式。當新藥研發達到特定階段，可以授權給國際藥廠，並向其收取簽約金、里程碑金及後續的銷售權利金', 'Oneness implements a dual R&D and licensing business model. When reaching specific clinical phases, they can license out to secure upfront payments and milestones.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Directly running pharmacy chains" data-zh="(B) 開設連鎖藥局直接賣保健品">(B) 開設連鎖藥局直接賣保健品</span></button>
-                            <button onclick="checkAnswer(this, 'C', 'A', '合一採取「研發與授權並行」的商業模式。當新藥研發達到特定階段，可以授權給國際藥廠，並向其收取簽約金、里程碑金及後續的銷售權利金', 'Oneness implements a dual R&D and licensing business model. When reaching specific clinical phases, they can license out to secure upfront payments and milestones.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Renting high-end laboratories" data-zh="(C) 出租實驗室給其他公司">(C) 出租實驗室給其他公司</span></button>
+                            <button onclick="checkAnswer(this, 'A', 'A', '合一採取「研發與授權並行」的商業模式。當新藥研發達到特定階段，可以授權給國際藥廠，並向其收取簽約金、里程碑金及後續的銷售權利金', 'Oneness implements a dual R&D and licensing business model. When reaching specific clinical phases, they can license out to secure upfront payments and milestones.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Upfront and Milestone Licensing Fees" data-zh="(A) 將技術授權給其他大藥廠收取的「授權金」">(A) 將技術授權給其他大藥廠收取的「授權金」</span></button>
+                            <button onclick="checkAnswer(this, 'B', 'A', '合一採取「研發與授權並行」的商業模式。當新藥研發達到特定階段，可以授權給國際藥廠，並向其收取簽約金、里程碑金及後續的銷售權利金', 'Oneness implements a dual R&D and licensing business model. When reaching specific clinical phases, they can license out to secure upfront payments and milestones.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Directly running pharmacy chains" data-zh="(B) 開設連鎖藥局直接賣保健品">(B) 開設連鎖藥局直接賣保健品</span></button>
+                            <button onclick="checkAnswer(this, 'C', 'A', '合一採取「研發與授權並行」的商業模式。當新藥研發達到特定階段，可以授權給國際藥廠，並向其收取簽約金、里程碑金及後續的銷售權利金', 'Oneness implements a dual R&D and licensing business model. When reaching specific clinical phases, they can license out to secure upfront payments and milestones.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Renting high-end laboratories" data-zh="(C) 出租實驗室給其他公司">(C) 出租實驗室給其他公司</span></button>
                         </div>
                         <div class="quiz-feedback hidden mt-4 p-4 rounded-xl text-sm"></div>
                     </div>
 
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
-                        <h3 class="font-bold text-base text-slate-900 dark:text-white mb-4" data-en="Q3. Observing Oneness's financial ratios, what is the special characteristic of its financial structure?" data-zh="Q3. 觀察合一生技近幾年的財務比率，這家公司的財務結構有什麼特別之處？">Q3. 觀察合一生技近幾年的財務比率，這家公司的財務結構有什麼特別之處？</h3>
+                    <div class="bg-white dark:bg-slate-800 p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
+                        <h3 class="font-bold text-sm md:text-base text-slate-900 dark:text-white mb-4" data-en="Q3. Observing Oneness's financial ratios, what is the special characteristic of its financial structure?" data-zh="Q3. 觀察合一生技近幾年的財務比率，這家公司的財務結構有什麼特別之處？">Q3. 觀察合一生技近幾年的財務比率，這家公司的財務結構有什麼特別之處？</h3>
                         <div class="grid grid-cols-1 gap-3">
-                            <button onclick="checkAnswer(this, 'A', 'B', '雖然新藥研發在上市前常處於虧損狀態，但合一的財務結構非常健康且保守，負債比率極低且流動比率極高，代表公司有足夠的現金支撐長期的研發開銷', 'Although before launching drugs net margins suffer, the structure remains safe and conservative: low debt ratio and high liquidity protect the long-term cash flow.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Massive debt leverage" data-zh="(A) 借了很多錢，負債比率非常高">(A) 借了很多錢，負債比率非常高</span></button>
-                            <button onclick="checkAnswer(this, 'B', 'B', '雖然新藥研發在上市前常處於虧損狀態，但合一的財務結構非常健康且保守，負債比率極低且流動比率極高，代表公司有足夠的現金支撐長期的研發開銷', 'Although before launching drugs net margins suffer, the structure remains safe and conservative: low debt ratio and high liquidity protect the long-term cash flow.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Extremely low debt ratio and abundant cash reserves" data-zh="(B) 負債比率極低（約 4%-11%），現金儲備充裕">(B) 負債比率極低（約 4%-11%），現金儲備充裕</span></button>
-                            <button onclick="checkAnswer(this, 'C', 'B', '雖然新藥研發在上市前常處於虧損狀態，但合一的財務結構非常健康且保守，負債比率極低且流動比率極高，代表公司有足夠的現金支撐長期的研發開銷', 'Although before launching drugs net margins suffer, the structure remains safe and conservative: low debt ratio and high liquidity protect the long-term cash flow.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Highly stable, predictable net profits annually" data-zh="(C) 每年都有非常穩定的高額淨利">(C) 每年都有非常穩定的高額淨利</span></button>
+                            <button onclick="checkAnswer(this, 'A', 'B', '雖然新藥研發在上市前常處於虧損狀態，但合一的財務結構非常健康且保守，負債比率極低且流動比率極高，代表公司有足夠的現金支撐長期的研發開銷', 'Although before launching drugs net margins suffer, the structure remains safe and conservative: low debt ratio and high liquidity protect the long-term cash flow.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Massive debt leverage" data-zh="(A) 借了很多錢，負債比率非常高">(A) 借了很多錢，負債比率非常高</span></button>
+                            <button onclick="checkAnswer(this, 'B', 'B', '雖然新藥研發在上市前常處於虧損狀態，但合一的財務結構非常健康且保守，負債比率極低且流動比率極高，代表公司有足夠的現金支撐長期的研發開銷', 'Although before launching drugs net margins suffer, the structure remains safe and conservative: low debt ratio and high liquidity protect the long-term cash flow.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Extremely low debt ratio and abundant cash reserves" data-zh="(B) 負債比率極低（約 4%-11%），現金儲備充裕">(B) 負債比率極低（約 4%-11%），現金儲備充裕</span></button>
+                            <button onclick="checkAnswer(this, 'C', 'B', '雖然新藥研發在上市前常處於虧損狀態，但合一的財務結構非常健康且保守，負債比率極低且流動比率極高，代表公司有足夠的現金支撐長期的研發開銷', 'Although before launching drugs net margins suffer, the structure remains safe and conservative: low debt ratio and high liquidity protect the long-term cash flow.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Highly stable, predictable net profits annually" data-zh="(C) 每年都有非常穩定的高額淨利">(C) 每年都有非常穩定的高額淨利</span></button>
                         </div>
                         <div class="quiz-feedback hidden mt-4 p-4 rounded-xl text-sm"></div>
                     </div>
 
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
-                        <h3 class="font-bold text-base text-slate-900 dark:text-white mb-4" data-en="Q4. To enter volatile global markets quicker, what smart regulatory approach did Oneness adopt?" data-zh="Q4. 為了讓產品能更快進入法規多變的全球市場，合一取了什麼聰明的辦法？">Q4. 為了讓產品能更快進入法規多變的全球市場，合一取了什麼聰明的辦法？</h3>
+                    <div class="bg-white dark:bg-slate-800 p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 quiz-block">
+                        <h3 class="font-bold text-sm md:text-base text-slate-900 dark:text-white mb-4" data-en="Q4. To enter volatile global markets quicker, what smart regulatory approach did Oneness adopt?" data-zh="Q4. 為了讓產品能更快進入法規多變的全球市場，合一取了什麼聰明的辦法？">Q4. 為了讓產品能更快進入法規多變的全球市場，合一取了什麼聰明的辦法？</h3>
                         <div class="grid grid-cols-1 gap-3">
-                            <button onclick="checkAnswer(this, 'A', 'C', '合一在國際市場採取「醫材與新藥雙軌策略」。針對美國市場，旗下的醫材 Bonvadis® 已先取得上市許可，讓產品能先卡位並產生收益，同時持續推進藥品級的審查程序', 'Oneness deploys a Device-and-Drug dual pathway strategy. In strict markets like the US, its high-end medical device Bonvadis entered first to generate revenues while Fespixon undergoes formal drug trials.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Acquiring local pharmacy channels outright" data-zh="(A) 直接併購當地的藥局通路">(A) 直接併購當地的藥局通路</span></button>
-                            <button onclick="checkAnswer(this, 'B', 'C', '合一在國際市場採取「醫材與新藥雙軌策略」。針對美國市場，旗下的醫材 Bonvadis® 已先取得上市許可，讓產品能先卡位並產生收益，同時持續推進藥品級的審查程序', 'Oneness deploys a Device-and-Drug dual pathway strategy. In strict markets like the US, its high-end medical device Bonvadis entered first to generate revenues while Fespixon undergoes formal drug trials.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Drastic price cutting promotions" data-zh="(B) 降價促銷">(B) 降價促銷</span></button>
-                            <button onclick="checkAnswer(this, 'C', 'C', '合一在國際市場採取「醫材與新藥雙軌策略」。針對美國市場，旗下的醫材 Bonvadis® 已先取得上市許可，讓產品能先卡位並產生收益，同時持續推進藥品級的審查程序', 'Oneness deploys a Device-and-Drug dual pathway strategy. In strict markets like the US, its high-end medical device Bonvadis entered first to generate revenues while Fespixon undergoes formal drug trials.')" class="w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Simultaneous drug and medical device dual-channel access applications" data-zh="(C) 同時申請「藥品」與「醫材」雙管道准入">(C) 同時申請「藥品」與「醫材」雙管道准入</span></button>
+                            <button onclick="checkAnswer(this, 'A', 'C', '合一在國際市場採取「醫材與新藥雙軌策略」。針對美國市場，旗下的醫材 Bonvadis® 已先取得上市許可，讓產品能先卡位並產生收益，同時持續推進藥品級的審查程序', 'Oneness deploys a Device-and-Drug dual pathway strategy. In strict markets like the US, its high-end medical device Bonvadis entered first to generate revenues while Fespixon undergoes formal drug trials.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(A) Acquiring local pharmacy channels outright" data-zh="(A) 直接併購當地的藥局通路">(A) 直接併購當地的藥局通路</span></button>
+                            <button onclick="checkAnswer(this, 'B', 'C', '合一在國際市場採取「醫材與新藥雙軌策略」。針對美國市場，旗下的醫材 Bonvadis® 已先取得上市許可，讓產品能先卡位並產生收益，同時持續推進藥品級的審查程序', 'Oneness deploys a Device-and-Drug dual pathway strategy. In strict markets like the US, its high-end medical device Bonvadis entered first to generate revenues while Fespixon undergoes formal drug trials.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(B) Drastic price cutting promotions" data-zh="(B) 降價促銷">(B) 降價促銷</span></button>
+                            <button onclick="checkAnswer(this, 'C', 'C', '合一在國際市場採取「醫材與新藥雙軌策略」。針對美國市場，旗下的醫材 Bonvadis® 已先取得上市許可，讓產品能先卡位並產生收益，同時持續推進藥品級的審查程序', 'Oneness deploys a Device-and-Drug dual pathway strategy. In strict markets like the US, its high-end medical device Bonvadis entered first to generate revenues while Fespixon undergoes formal drug trials.')" class="w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option"><span data-en="(C) Simultaneous drug and medical device dual-channel access applications" data-zh="(C) 同時申請「藥品」與「醫材」雙管道准入">(C) 同時申請「藥品」與「醫材」雙管道准入</span></button>
                         </div>
                         <div class="quiz-feedback hidden mt-4 p-4 rounded-xl text-sm"></div>
                     </div>
@@ -989,17 +1002,17 @@
         </section>
 
         <!-- 9. 製作與反思 -->
-        <section id="reflection" class="page-section py-10">
-            <div class="max-w-7xl mx-auto px-4">
-                <div class="text-center mb-16">
-                    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Project Reflection" data-zh="製作、團隊與反思">製作、團隊與反思</h2>
-                    <div class="w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
+        <section id="reflection" class="page-section py-6 md:py-10">
+            <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 text-slate-900 dark:text-white" data-en="Project Reflection" data-zh="製作、團隊與反思">製作、團隊與反思</h2>
+                    <div class="w-16 md:w-20 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
                     <div class="space-y-6">
-                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center"><i class="fas fa-comments text-blue-600 dark:text-blue-400 mr-3"></i> <span data-en="Team Collaboration" data-zh="團隊合作與製作反思">團隊合作與製作反思</span></h3>
-                        <div class="p-8 bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 leading-relaxed text-slate-600 dark:text-slate-300 text-sm">
+                        <h3 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white flex items-center"><i class="fas fa-comments text-blue-600 dark:text-blue-400 mr-3"></i> <span data-en="Team Collaboration" data-zh="團隊合作與製作反思">團隊合作與製作反思</span></h3>
+                        <div class="p-6 md:p-8 bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 leading-relaxed text-slate-600 dark:text-slate-300 text-sm md:text-base font-medium">
                             <p data-en="This production process was full of challenges but also a valuable experience in collaboration. In the early stages of task assignment, due to a lack of understanding of each other's technical proficiency, some progress fell behind. Fortunately, the team established a communication method of 'raising questions at any time'. Team members helped each other, shared the burden, and held the project's success as the highest goal, which is why we were able to complete this project." data-zh="這次的製作過程充滿挑戰，但也是一次寶貴的磨合經驗。在初期分配任務時，由於對彼此的技術熟練度不夠了解，導致部分進度出現落後。幸好團隊內建立了「有問題就隨時提出」的溝通方式，組員們互相提供協助，一起分擔重擔，以專案成果為最高目標的態度，是我們這次能完成此專案的原因。">
                                 這次的製作過程充滿挑戰，但也是一次寶貴的磨合經驗。在初期分配任務時，由於對彼此的技術熟練度不夠了解，導致部分進度出現落後。幸好團隊內建立了「有問題就隨時提出」的溝通方式，組員們互相提供協助，一起分擔重擔，以專案成果為最高目標的態度，是我們這次能完成此專案的原因。
                             </p>
@@ -1007,15 +1020,15 @@
                     </div>
 
                     <div class="space-y-6">
-                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center"><i class="fas fa-robot text-teal-600 dark:text-teal-400 mr-3"></i> <span data-en="AI Tool Collaboration" data-zh="專案 AI 工具使用情形">專案 AI 工具使用情形</span></h3>
-                        <div class="p-8 rounded-3xl shadow-lg border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-300 transition-colors duration-300">
-                            <p class="text-sm leading-relaxed mb-6 font-semibold" data-en="This project heavily utilized three mainstream AI tools for knowledge base construction and frontend development:" data-zh="本專案網站深度運用了三大主流 AI 工具進行知識庫構建與前端網頁開發，確保技術與內容的精準度：">
+                        <h3 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white flex items-center"><i class="fas fa-robot text-teal-600 dark:text-teal-400 mr-3"></i> <span data-en="Project AI Collaboration Metrics" data-zh="專案 AI 工具使用情形">專案 AI 工具使用情形</span></h3>
+                        <div class="p-6 md:p-8 rounded-3xl shadow-lg border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300">
+                            <p class="text-sm md:text-base leading-relaxed mb-6 font-semibold" data-en="This project heavily utilized three mainstream AI tools for knowledge base construction and frontend development:" data-zh="本專案網站深度運用了三大主流 AI 工具進行知識庫構建與前端網頁開發，確保技術與內容的精準度：">
                                 本專案網站深度運用了三大主流 AI 工具進行知識庫構建與前端網頁開發，確保技術與內容的精準度：
                             </p>
-                            <ul class="space-y-4 text-xs font-semibold">
-                                <li class="flex items-start"><i class="fas fa-bolt text-blue-600 dark:text-yellow-400 mt-1 mr-3 text-base"></i> <div><strong class="text-slate-900 dark:text-white">Gemini:</strong> <br><span data-en="Responsible for overall architecture planning, business model structuring, dynamic analysis refactoring, and core CSS visual design." data-zh="負責整體網頁架構規劃、商業模式梳理、動態分析重構以及 CSS 視覺美化的核心設計。">負責整體網頁架構規劃、商業模式梳理、動態分析重構以及 CSS 視覺美化的核心設計。</span></div></li>
-                                <li class="flex items-start"><i class="fas fa-comment-dots text-emerald-600 dark:text-green-400 mt-1 mr-3 text-base"></i> <div><strong class="text-slate-900 dark:text-white">ChatGPT:</strong> <br><span data-en="Assisted with bilingual translation polishing, ensuring the professionalism of international terminology." data-zh="協助中英雙語翻譯潤飾，確保國際化用詞（如醫材、授權專有名詞）的專業度。">協助中英雙語翻譯潤飾，確保國際化用詞（如醫材、授權專有名詞）的專業度。</span></div></li>
-                                <li class="flex items-start"><i class="fas fa-book text-indigo-600 dark:text-blue-400 mt-1 mr-3 text-base"></i> <div><strong class="text-slate-900 dark:text-white">NotebookLM:</strong> <br><span data-en="Used for summarizing massive financial reports and news of Oneness Biotech, quickly extracting core financial metrics." data-zh="用於大量合一生技財報、法說會資料與新聞的統整歸納，快速萃取出財務指標與營收模式核心。">用於大量合一生技財報、法說會資料與新聞的統整歸納，快速萃取出財務指標與營收模式核心。</span></div></li>
+                            <ul class="space-y-4 text-sm font-semibold">
+                                <li class="flex items-start"><i class="fas fa-bolt text-blue-600 dark:text-yellow-400 mt-1 mr-3 text-base md:text-lg"></i> <div><strong class="text-slate-900 dark:text-white">Gemini:</strong> <br><span data-en="Responsible for overall architecture planning, business model structuring, dynamic analysis refactoring, and core CSS visual design." data-zh="負責整體網頁架構規劃、商業模式梳理、動態分析重構以及 CSS 視覺美化的核心設計。">負責整體網頁架構規劃、商業模式梳理、動態分析重構以及 CSS 視覺美化的核心設計。</span></div></li>
+                                <li class="flex items-start"><i class="fas fa-comment-dots text-emerald-600 dark:text-green-400 mt-1 mr-3 text-base md:text-lg"></i> <div><strong class="text-slate-900 dark:text-white">ChatGPT:</strong> <br><span data-en="Assisted with bilingual translation polishing, ensuring the professionalism of international terminology." data-zh="協助中英雙語翻譯潤飾，確保國際化用詞（如醫材、授權專有名詞）的專業度。">協助中英雙語翻譯潤飾，確保國際化用詞（如醫材、授權專有名詞）的專業度。</span></div></li>
+                                <li class="flex items-start"><i class="fas fa-book text-indigo-600 dark:text-blue-400 mt-1 mr-3 text-base md:text-lg"></i> <div><strong class="text-slate-900 dark:text-white">NotebookLM:</strong> <br><span data-en="Used for summarizing massive financial reports and news of Oneness Biotech, quickly extracting core financial metrics." data-zh="用於大量合一生技財報、法說會資料與新聞的統整歸納，快速萃取出財務指標與營收模式核心。">用於大量合一生技財報、法說會資料與新聞的統整歸納，快速萃取出財務指標與營收模式核心。</span></div></li>
                             </ul>
                         </div>
                     </div>
@@ -1025,34 +1038,45 @@
 
     </main>
 
-    <footer class="py-10 bg-slate-100 dark:bg-black text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-auto">
+    <footer class="py-8 md:py-10 bg-slate-100 dark:bg-black text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-auto">
         <div class="max-w-7xl mx-auto px-4 text-center flex flex-col items-center">
-            <div class="mb-6 inline-flex items-center space-x-4 px-6 py-2 bg-white dark:bg-slate-900 rounded-full text-slate-600 dark:text-slate-300 text-sm border border-slate-200 dark:border-slate-700">
-                <span class="font-bold border-r border-slate-300 dark:border-slate-600 pr-4">1142 國際策略管理</span>
+            <div class="mb-4 md:mb-6 flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4 px-6 py-2 bg-white dark:bg-slate-900 rounded-full text-slate-600 dark:text-slate-300 text-xs md:text-sm border border-slate-200 dark:border-slate-700">
+                <span class="font-bold sm:border-r border-slate-300 dark:border-slate-600 sm:pr-4">1142 國際策略管理</span>
                 <span class="font-medium">國立暨南國際大學</span>
             </div>
-            <p class="text-sm tracking-wide">© 2026 國際策略管理 G8 小組. All rights reserved.</p>
+            <p class="text-xs md:text-sm tracking-wide">© 2026 國際策略管理 G8 小組. All rights reserved.</p>
         </div>
     </footer>
 
+    <!-- 全域錯誤攔截，防止白畫面死當 -->
     <script>
+        window.addEventListener('error', function(e) {
+            console.warn('捕獲到全域錯誤：', e.message);
+        });
+        window.addEventListener('unhandledrejection', function(e) {
+            console.warn('捕獲到 Promise 錯誤：', e.reason);
+        });
+
         let currentLang = 'zh';
         let speechMsg = null;
-        let activeCardSynth = null; 
+        window.activeCardSynth = null; 
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
 
         function switchPage(pageId) {
             document.querySelectorAll('.page-section').forEach(sec => {
                 sec.classList.remove('active');
             });
-            const sections = document.querySelectorAll(`#${pageId}`);
-            sections.forEach(sec => sec.classList.add('active'));
+            const section = document.getElementById(pageId);
+            if(section) section.classList.add('active');
             
-            document.querySelectorAll('.nav-link').forEach(link => {
+            document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
                 link.classList.remove('active');
-            });
-            document.querySelectorAll('.nav-link').forEach(link => {
                 const targetClick = `switchPage('${pageId}')`;
-                if(link.getAttribute('onclick') === targetClick) {
+                if(link.getAttribute('onclick') && link.getAttribute('onclick').includes(targetClick)) {
                     link.classList.add('active');
                 }
             });
@@ -1065,31 +1089,44 @@
             cardElement.classList.toggle('flipped');
         }
 
-        // 字卡語音獨立控制：開始播放
-        function startCardSpeech(zhText, enText, btnElement) {
-            event.stopPropagation();
+        function startCardSpeech(zhText, enText, btnElement, e) {
+            let evt = e || window.event;
+            if(evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
+            
             const targetText = currentLang === 'zh' ? zhText : enText;
             const targetLang = currentLang === 'zh' ? 'zh-TW' : 'en-US';
 
-            window.speechSynthesis.cancel();
-            
-            activeCardSynth = new SpeechSynthesisUtterance(targetText);
-            activeCardSynth.lang = targetLang;
-
-            activeCardSynth.onend = () => {
-                activeCardSynth = null;
-            };
-
-            window.speechSynthesis.speak(activeCardSynth);
-        }
-
-        // 字卡語音獨立控制：暫停/繼續
-        function togglePauseResumeCardSpeech() {
-            event.stopPropagation();
-            
-            if (!activeCardSynth && !window.speechSynthesis.speaking) {
+            if (window.activeCardSynth && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                btnElement.innerHTML = `<i class="fas fa-play text-emerald-600 mr-1"></i> <span data-en="Play/Pause" data-zh="播放/暫停">${currentLang === 'zh' ? '播放/暫停' : 'Play/Pause'}</span>`;
                 return;
             }
+            
+            if (window.speechSynthesis.paused && window.activeCardSynth) {
+                window.speechSynthesis.resume();
+                btnElement.innerHTML = `<i class="fas fa-pause text-emerald-600 mr-1"></i> <span data-en="Play/Pause" data-zh="播放/暫停">${currentLang === 'zh' ? '播放/暫停' : 'Play/Pause'}</span>`;
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            window.activeCardSynth = new SpeechSynthesisUtterance(targetText);
+            window.activeCardSynth.lang = targetLang;
+
+            btnElement.innerHTML = `<i class="fas fa-pause text-emerald-600 mr-1"></i> <span data-en="Play/Pause" data-zh="播放/暫停">${currentLang === 'zh' ? '播放/暫停' : 'Play/Pause'}</span>`;
+
+            window.activeCardSynth.onend = () => {
+                btnElement.innerHTML = `<i class="fas fa-play text-emerald-600 mr-1"></i> <span data-en="Play/Pause" data-zh="播放/暫停">${currentLang === 'zh' ? '播放/暫停' : 'Play/Pause'}</span>`;
+                window.activeCardSynth = null;
+            };
+
+            window.speechSynthesis.speak(window.activeCardSynth);
+        }
+
+        function togglePauseResumeCardSpeech(e) {
+            let evt = e || window.event;
+            if(evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
+            
+            if (!window.activeCardSynth && !window.speechSynthesis.speaking) return;
 
             if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
                 window.speechSynthesis.pause();
@@ -1123,7 +1160,7 @@
 
         function stopSpeech() {
             window.speechSynthesis.cancel();
-            activeCardSynth = null;
+            window.activeCardSynth = null;
         }
 
         function checkAnswer(button, selected, correct, explanationZh, explanationEn) {
@@ -1169,16 +1206,17 @@
                 const options = block.querySelectorAll('.quiz-option');
                 options.forEach(btn => {
                     btn.disabled = false;
-                    btn.className = "w-full text-left p-3.5 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option";
+                    btn.className = "w-full text-left p-3.5 md:p-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 rounded-xl transition-all text-xs md:text-sm border border-slate-200 dark:border-slate-700 font-medium quiz-option";
                 });
             });
         }
 
-        const langToggle = document.getElementById('langToggle');
-        const langText = document.getElementById('langText');
-        langToggle.addEventListener('click', () => {
+        // --- 核心邏輯：防呆的 Inline Event Handler 設計，100%保證點擊觸發 ---
+        function changeLanguage() {
             currentLang = currentLang === 'zh' ? 'en' : 'zh';
-            langText.innerText = currentLang === 'zh' ? 'EN' : 'ZH';
+            const langTxt = currentLang === 'zh' ? 'EN' : 'ZH';
+            if(document.getElementById('langTextDesk')) document.getElementById('langTextDesk').innerText = langTxt;
+            if(document.getElementById('langTextMobile')) document.getElementById('langTextMobile').innerText = langTxt;
             
             document.querySelectorAll('[data-en]').forEach(el => {
                 const zhText = el.getAttribute('data-zh') || el.innerHTML;
@@ -1188,12 +1226,11 @@
                 el.innerHTML = currentLang === 'zh' ? el.getAttribute('data-zh') : el.getAttribute('data-en');
             });
             stopSpeech(); 
-        });
+        }
 
-        const themeToggle = document.getElementById('themeToggle');
-        themeToggle.addEventListener('click', () => {
+        function toggleTheme() {
             document.documentElement.classList.toggle('dark');
-        });
+        }
     </script>
 </body>
 </html>
